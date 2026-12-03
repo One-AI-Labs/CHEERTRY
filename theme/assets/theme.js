@@ -1,5 +1,20 @@
 const preferReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+function selectGuideStage(dialog, stage, open = false) {
+  const panel = dialog.querySelector(`[data-guide-panel="${stage}"]`);
+  if (!panel || (!panel.hidden && !open)) return;
+
+  for (const stagePanel of dialog.querySelectorAll('[data-guide-panel]')) {
+    stagePanel.hidden = stagePanel !== panel;
+  }
+  if (open) dialog.showModal();
+  dialog.scrollTop = 0;
+  if (dialog.open) {
+    const visibleTitle = [...panel.querySelectorAll('[data-guide-title]')].find((title) => title.getClientRects().length);
+    visibleTitle?.focus({ preventScroll: true });
+  }
+}
+
 document.addEventListener('click', (event) => {
   const trigger = event.target.closest('button, a');
   const dialog = event.target.closest('dialog');
@@ -13,6 +28,15 @@ document.addEventListener('click', (event) => {
 
   if (trigger.hasAttribute('data-close')) {
     dialog?.close();
+    return;
+  }
+  if (trigger.dataset.guideOpen) {
+    const popup = trigger.closest('#guide')?.querySelector('#guide-popup');
+    if (popup) selectGuideStage(popup, trigger.dataset.guideOpen, true);
+    return;
+  }
+  if (trigger.dataset.guideStep && dialog?.id === 'guide-popup') {
+    selectGuideStage(dialog, trigger.dataset.guideStep);
     return;
   }
   if (trigger.dataset.open) {
@@ -37,7 +61,7 @@ document.addEventListener('click', (event) => {
   }
   if (trigger.dataset.phase && dialog) {
     const [group, direction] = trigger.dataset.phase.split(':');
-    const count = group === 'phase' ? 3 : 6;
+    const count = 6;
     const current = Number(dialog.id.split('-').at(-1));
     const next = (current - 1 + Number(direction) + count) % count + 1;
     dialog.close();
@@ -52,6 +76,16 @@ document.addEventListener('click', (event) => {
       destination.showModal();
     }
   }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  const dialog = event.target.closest('#guide-popup[open]');
+  const panel = dialog?.querySelector('[data-guide-panel]:not([hidden])');
+  if (!panel) return;
+  event.preventDefault();
+  const offset = event.key === 'ArrowLeft' ? -1 : 1;
+  selectGuideStage(dialog, Number(panel.dataset.guidePanel) + offset);
 });
 
 document.addEventListener('submit', (event) => {

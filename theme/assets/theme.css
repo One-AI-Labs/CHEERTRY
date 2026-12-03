@@ -114,6 +114,29 @@ body:has(dialog[open]) { overflow: hidden }
 .figma-dialog { width:min(1440px,95vw); max-width:95vw; padding:0; }
 .figma-dialog:has(.preview-dialog):not(:has(.artwork)) { width:min(800px,94vw) }
 .figma-dialog:has(#offer-signup-desktop) { width:min(1120px,95vw) }
+.figma-dialog.guide-popup {
+  width: min(78.90625vw, calc(92dvh * 1515 / 1196), 1515px);
+  max-width: none;
+  max-height: 94dvh;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.guide-popup::backdrop {
+  background: rgb(0 0 0 / .2);
+  backdrop-filter: blur(16px);
+}
+.guide-popup [data-guide-title]:focus { outline: none }
+.guide-popup .guide-ordinal { color: #ffc926 }
+.guide-popup [data-guide-step]:disabled { cursor: default; filter: none }
+.guide-popup .art-desktop [data-guide-step]::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--unit) * -4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-popup[open] { animation: none }
+}
 .preview-dialog { padding:clamp(24px,4vw,58px) }
 .preview-dialog > button { float:right; margin-bottom:12px }
 .preview-dialog nav a,.preview-dialog > a { display:block; padding:10px 0 }
@@ -123,6 +146,8 @@ body:has(dialog[open]) { overflow: hidden }
   .art-desktop { display:none }
   .art-mobile { display:block }
   .figma-dialog { width:min(450px,96vw); }
+  .figma-dialog.guide-popup { width: min(100vw, 450px); max-height: 100dvh }
+  .guide-popup::backdrop { backdrop-filter: blur(23px) }
 }
 .artwork .figma-copy { text-wrap:wrap }
 #account-preview { width:min(1100px,95vw) }
