@@ -1,6 +1,10 @@
 const preferReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const guideWheelPause = 200;
+let guideDrag;
+let suppressGuideClick = false;
+let guideWheel;
 
-function selectGuideStage(dialog, stage, open = false) {
+function selectGuideStage(dialog, stage, open = false, direction = 0) {
   const panel = dialog.querySelector(`[data-guide-panel="${stage}"]`);
   if (!panel || (!panel.hidden && !open)) return;
 
@@ -13,7 +17,93 @@ function selectGuideStage(dialog, stage, open = false) {
     const visibleTitle = [...panel.querySelectorAll('[data-guide-title]')].find((title) => title.getClientRects().length);
     visibleTitle?.focus({ preventScroll: true });
   }
+  if (direction && !preferReducedMotion.matches) {
+    panel.animate([{ opacity: 0.85, transform: `translateX(${direction * 14}px)` }, { opacity: 1, transform: 'none' }], {
+      duration: 190,
+      easing: 'ease-out',
+    });
+  }
 }
+
+function moveGuideStage(dialog, offset, animate = false) {
+  const panel = dialog.querySelector('[data-guide-panel]:not([hidden])');
+  if (panel) selectGuideStage(dialog, Number(panel.dataset.guidePanel) + offset, false, animate ? offset : 0);
+}
+
+function showWhyDetails(approach, expanded) {
+  const overview = approach.querySelector('#why-desktop-overview');
+  const details = approach.querySelector('#why-desktop-expanded');
+  overview.hidden = expanded;
+  details.hidden = !expanded;
+  if (expanded) details.querySelector('.scroll-strip').scrollLeft = 0;
+  const activeView = expanded ? details : overview;
+  activeView.querySelector('[data-why-view]').focus({ preventScroll: true });
+}
+
+document.addEventListener('pointerdown', (event) => {
+  suppressGuideClick = false;
+  const dialog = event.target.closest('#guide-popup[open]');
+  if (!dialog || event.pointerType !== 'mouse' || event.button !== 0) return;
+  if (!event.target.closest('[data-guide-panel]') || event.target.closest('.figma-copy, button, a')) return;
+
+  // Keep the mouse gesture on the panel and prevent the browser from dragging its product images.
+  event.preventDefault();
+  dialog.setPointerCapture(event.pointerId);
+  guideDrag = { dialog, id: event.pointerId, x: event.clientX, y: event.clientY };
+  dialog.classList.add('is-guide-dragging');
+});
+
+function endGuideDrag(event) {
+  if (guideDrag?.id !== event.pointerId) return;
+  const { dialog, x, y } = guideDrag;
+  guideDrag = undefined;
+  dialog.classList.remove('is-guide-dragging');
+
+  if (event.type !== 'pointerup' || !dialog.open) return;
+  const deltaX = event.clientX - x;
+  const deltaY = event.clientY - y;
+  if (Math.abs(deltaX) >= 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+    suppressGuideClick = true;
+    moveGuideStage(dialog, deltaX < 0 ? 1 : -1, true);
+  }
+}
+
+document.addEventListener('pointerup', endGuideDrag);
+document.addEventListener('pointercancel', endGuideDrag);
+document.addEventListener('lostpointercapture', endGuideDrag);
+
+document.addEventListener('click', (event) => {
+  if (!suppressGuideClick || !event.detail) return;
+  suppressGuideClick = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+
+document.addEventListener('wheel', (event) => {
+  const dialog = event.target.closest('#guide-popup[open]');
+  if (!dialog || event.ctrlKey || !event.cancelable) return;
+
+  const mode = event.deltaMode;
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  const dy = event.deltaY * (mode === WheelEvent.DOM_DELTA_LINE ? 16 : mode === WheelEvent.DOM_DELTA_PAGE ? dialog.clientHeight : 1);
+  if (guideWheel?.dialog !== dialog || event.timeStamp - guideWheel.lastEvent > guideWheelPause) {
+    guideWheel = { dialog, distance: 0, consumed: false };
+  }
+  guideWheel.lastEvent = event.timeStamp;
+
+  const canScroll = dy < 0 ? dialog.scrollTop > 1 : dialog.scrollTop + dialog.clientHeight < dialog.scrollHeight - 1;
+  if (canScroll) {
+    guideWheel.consumed = true;
+    return;
+  }
+
+  event.preventDefault();
+  if (guideWheel.consumed) return;
+  guideWheel.distance += dy;
+  if (Math.abs(guideWheel.distance) < 36) return;
+  guideWheel.consumed = true;
+  moveGuideStage(dialog, Math.sign(guideWheel.distance), true);
+}, { passive: false });
 
 document.addEventListener('click', (event) => {
   const trigger = event.target.closest('button, a');
@@ -30,9 +120,16 @@ document.addEventListener('click', (event) => {
     dialog?.close();
     return;
   }
+  if (trigger.dataset.whyView) {
+    showWhyDetails(trigger.closest('#approach'), trigger.dataset.whyView === 'expanded');
+    return;
+  }
   if (trigger.dataset.guideOpen) {
     const popup = trigger.closest('#guide')?.querySelector('#guide-popup');
-    if (popup) selectGuideStage(popup, trigger.dataset.guideOpen, true);
+    if (popup) {
+      guideWheel = undefined;
+      selectGuideStage(popup, trigger.dataset.guideOpen, true);
+    }
     return;
   }
   if (trigger.dataset.guideStep && dialog?.id === 'guide-popup') {
@@ -79,13 +176,24 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && event.target.closest('#why-desktop-expanded')) {
+    showWhyDetails(event.target.closest('#approach'), false);
+    return;
+  }
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   const dialog = event.target.closest('#guide-popup[open]');
-  const panel = dialog?.querySelector('[data-guide-panel]:not([hidden])');
-  if (!panel) return;
+  if (!dialog) return;
   event.preventDefault();
-  const offset = event.key === 'ArrowLeft' ? -1 : 1;
-  selectGuideStage(dialog, Number(panel.dataset.guidePanel) + offset);
+  moveGuideStage(dialog, event.key === 'ArrowLeft' ? -1 : 1);
+});
+
+window.matchMedia('(min-width: 700px)').addEventListener('change', (event) => {
+  if (!event.matches) return;
+  const why = document.querySelector('#why-1[open]');
+  if (why) {
+    why.close();
+    showWhyDetails(why.closest('#approach'), true);
+  }
 });
 
 document.addEventListener('submit', (event) => {

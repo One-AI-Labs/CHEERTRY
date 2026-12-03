@@ -118,6 +118,7 @@ body:has(dialog[open]) { overflow: hidden }
   width: min(78.90625vw, calc(92dvh * 1515 / 1196), 1515px);
   max-width: none;
   max-height: 94dvh;
+  overflow-x: hidden;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -129,6 +130,11 @@ body:has(dialog[open]) { overflow: hidden }
 .guide-popup [data-guide-title]:focus { outline: none }
 .guide-popup .guide-ordinal { color: #ffc926 }
 .guide-popup [data-guide-step]:disabled { cursor: default; filter: none }
+@media (any-pointer: fine) {
+  .guide-popup [data-guide-panel] { cursor: grab }
+  .guide-popup .figma-copy { cursor: text }
+  .guide-popup.is-guide-dragging [data-guide-panel] { cursor: grabbing }
+}
 .guide-popup .art-desktop [data-guide-step]::after {
   content: "";
   position: absolute;
@@ -148,6 +154,12 @@ body:has(dialog[open]) { overflow: hidden }
   .figma-dialog { width:min(450px,96vw); }
   .figma-dialog.guide-popup { width: min(100vw, 450px); max-height: 100dvh }
   .guide-popup::backdrop { backdrop-filter: blur(23px) }
+  .figma-dialog.why-popup {
+    width: min(100vw, 450px);
+    max-width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
 }
 .artwork .figma-copy { text-wrap:wrap }
 #account-preview { width:min(1100px,95vw) }
