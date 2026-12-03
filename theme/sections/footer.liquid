@@ -1,1 +1,286 @@
-<footer id="club"><div class="foot-top"><div><span class="footmark" aria-hidden="true">♥</span><h2>Parenting Tips That Grow With Your Child.</h2><p>Enter your little one’s birthday to receive age-specific Montessori guides, potty training milestones, and exclusive Cheertry offers right to your inbox.</p></div>{% form 'customer' %}{{ form.errors | default_errors }}{% if form.posted_successfully? %}<p role="status">Thank you for joining the club!</p>{% else %}<label for="birthday">Child’s date of birth (optional)</label><input id="birthday" type="date" name="contact[note][Birthday]"><input type="hidden" name="contact[tags]" value="newsletter"><label for="newsletter-email">Email address</label><input id="newsletter-email" required type="email" autocomplete="email" placeholder="Email address" name="contact[email]"><button>Sign up</button>{% endif %}{% endform %}</div><div class="foot-links"><div><h3>About Cheertry</h3><a href="{{ routes.root_url }}#approach">About us</a><a href="{{ routes.root_url }}#advice">Good Advice</a></div><div><h3>Our products</h3><a href="{{ routes.all_products_collection_url }}">Potty training toilet</a></div><div><h3>Support</h3><a href="mailto:business@cheertry.com">Contact us</a>{% for link in linklists.footer.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}{% for policy in shop.policies %}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{% endfor %}</div></div><small>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</small></footer>
+<footer id="club" class="figma-section">
+<div class="artwork art-desktop" style="--art-width:1920;--art-height:1027">
+{% form 'customer', id: 'cheertry-club-desktop' %}<div class="signup-feedback">{{ form.errors | default_errors }}{% if form.posted_successfully? %}<p role="status">Thanks for signing up.</p>{% endif %}</div><input type="hidden" name="contact[tags]" value="newsletter"><input type="hidden" name="contact[note][Birthday]" data-birthday><div class="layer frame" data-layer="1:779" style="left:0px;top:0px;width:calc(var(--unit) * 1920);height:calc(var(--unit) * 1027)">
+<span class="layer-fill" aria-hidden="true" style="background:rgb(210 177 151 / 1)"></span>
+<div class="layer" data-layer="1:780" style="left:calc(var(--unit) * 120);top:calc(var(--unit) * 80);width:calc(var(--unit) * 1680);height:calc(var(--unit) * 423)">
+<div class="layer" data-layer="1:781" style="left:0px;top:0px;width:calc(var(--unit) * 780);height:calc(var(--unit) * 423)">
+<div class="layer" data-layer="1:782" style="left:0px;top:0px;width:calc(var(--unit) * 76);height:calc(var(--unit) * 63)">
+<svg aria-hidden="true" width="76" height="63" viewBox="0 0 76 63" preserveAspectRatio="none"><path d="M73.8607 6.18802L73.8219 6.18802C72.2777 5.7605 70.6868 6.68549 70.2678 8.23233L70.1204 8.78421C69.9807 9.32055 69.4297 9.63925 68.8943 9.49156C68.3588 9.35165 68.0484 8.79976 68.1881 8.27119L68.3355 7.71154C68.7468 6.1647 67.8311 4.57123 66.2791 4.15925C64.7348 3.73951 63.144 4.6645 62.725 6.21134L62.5775 6.771C62.4379 7.29956 61.8947 7.61049 61.367 7.47057C61.3592 7.47057 61.3515 7.47057 61.3359 7.47057C60.8082 7.33066 60.4978 6.78654 60.6375 6.25797L60.7927 5.68277C61.204 4.13593 60.2806 2.55023 58.7363 2.13049C57.192 1.71852 55.6012 2.63574 55.1822 4.18257L55.0347 4.73446C54.8873 5.2708 54.3363 5.58949 53.8009 5.4418C53.2654 5.29412 52.9473 4.74223 53.0869 4.20589L53.2344 3.66178C53.6457 2.11494 52.73 0.521468 51.1857 0.101723L51.1624 0.101723C49.6182 -0.318021 48.0274 0.599198 47.6083 2.15381L45.9321 8.41111C44.7759 12.7174 44.1939 17.1636 44.1939 21.6253L44.1939 22.3793C44.1939 25.4419 42.1452 28.3023 39.1265 28.8387C35.2232 29.5305 31.8088 26.5301 31.8088 22.7368C31.8088 22.7368 31.8088 23.6307 31.8088 20.3971C31.8088 16.7749 31.3354 13.1527 30.4042 9.6548L28.4021 2.16158C27.9908 0.614742 26.4 -0.31025 24.848 0.109495L24.8247 0.109495C23.2804 0.529239 22.357 2.12271 22.776 3.67732L22.9235 4.22144C23.0709 4.75778 22.745 5.30966 22.2095 5.45735C21.6741 5.60504 21.1231 5.28634 20.9757 4.75L20.8282 4.19812C20.4092 2.65128 18.8261 1.73406 17.2741 2.14603C15.7299 2.55801 14.8142 4.14371 15.2177 5.69832L15.3729 6.27352C15.5126 6.80209 15.2022 7.3462 14.6745 7.48612C14.6667 7.48612 14.659 7.48612 14.6434 7.48612C14.1158 7.62603 13.5726 7.31511 13.4329 6.78654L13.2854 6.22688C12.8741 4.68005 11.2833 3.75505 9.73131 4.1748C8.18705 4.59454 7.27136 6.18025 7.67488 7.72708L7.82233 8.28674C7.96201 8.82308 7.64384 9.36719 7.11616 9.50711C6.58071 9.64702 6.0375 9.3361 5.89006 8.79976L5.74262 8.24788C5.33134 6.70104 3.74052 5.77605 2.1885 6.19579L2.1497 6.19579C0.605439 6.62331 -0.318013 8.21678 0.101032 9.76362L0.846002 12.5619C1.77721 16.052 2.25058 19.6432 2.25058 23.2499L2.25058 26.9654C2.25058 43.211 12.9828 57.8244 28.7047 61.8197C52.4041 67.8438 73.7443 49.9736 73.7443 27.1986L73.7443 21.8507C73.7443 19.1768 74.0935 16.5184 74.7842 13.93L75.9016 9.75585C76.3129 8.20901 75.3972 6.61554 73.853 6.19579L73.8607 6.18802Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+</div>
+<div class="layer" data-layer="1:783" style="left:0px;top:calc(var(--unit) * 103);width:calc(var(--unit) * 780);height:calc(var(--unit) * 320)">
+<h2 class="layer figma-copy" data-layer="1:784" style="left:0px;top:calc(var(--unit) * 12.5);width:calc(var(--unit) * 780);height:calc(var(--unit) * 160);color:rgb(255 255 255 / 1);font-weight:700;font-size:calc(var(--unit) * 64);line-height:calc(var(--unit) * 80);letter-spacing:0px;text-align:left;justify-content:center;text-transform:capitalize"><span>{{ section.settings.copy_784 | escape }}</span></h2>
+<span class="layer figma-copy" data-layer="1:785" style="left:0px;top:calc(var(--unit) * 202.5);width:calc(var(--unit) * 780);height:calc(var(--unit) * 105);color:rgb(255 255 255 / 1);font-weight:400;font-size:calc(var(--unit) * 28);line-height:calc(var(--unit) * 35);letter-spacing:0px;text-align:left;justify-content:center;text-transform:capitalize"><span>{{ section.settings.copy_785 | escape }}</span></span>
+</div>
+</div>
+<div class="layer" data-layer="1:786" style="left:calc(var(--unit) * 900);top:0px;width:calc(var(--unit) * 780);height:calc(var(--unit) * 423)">
+<div class="layer" data-layer="1:787" style="left:0px;top:calc(var(--unit) * 103);width:calc(var(--unit) * 780);height:calc(var(--unit) * 230)">
+<div class="layer" data-layer="1:788" style="left:0px;top:0px;width:calc(var(--unit) * 780);height:calc(var(--unit) * 110)">
+<div class="layer" data-layer="1:789" style="left:0px;top:0px;width:calc(var(--unit) * 780);height:calc(var(--unit) * 40)">
+<span class="layer figma-copy" data-layer="1:790" style="left:0px;top:0px;width:calc(var(--unit) * 780);height:calc(var(--unit) * 40);color:rgb(255 255 255 / 1);font-weight:800;font-size:calc(var(--unit) * 32);line-height:calc(var(--unit) * 40);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_790 | escape }}</span></span>
+</div>
+<div class="layer" data-layer="1:791" style="left:0px;top:calc(var(--unit) * 50);width:calc(var(--unit) * 780);height:calc(var(--unit) * 60)">
+<select class="layer" data-layer="1:792" aria-label="Month" data-date-part="month" style="left:0px;top:0px;width:calc(var(--unit) * 253.33);height:calc(var(--unit) * 60);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999);opacity:0.5">
+<option value="">Month</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+</select>
+<select class="layer" data-layer="1:794" aria-label="Day" data-date-part="day" style="left:calc(var(--unit) * 263.33);top:0px;width:calc(var(--unit) * 253.33);height:calc(var(--unit) * 60);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999);opacity:0.5">
+<option value="">Day</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option>
+</select>
+<select class="layer" data-layer="1:796" aria-label="Year" data-date-part="year" style="left:calc(var(--unit) * 526.67);top:0px;width:calc(var(--unit) * 253.33);height:calc(var(--unit) * 60);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999);opacity:0.5">
+<option value="">Year</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012">2012</option><option value="2011">2011</option><option value="2010">2010</option><option value="2009">2009</option><option value="2008">2008</option><option value="2007">2007</option><option value="2006">2006</option><option value="2005">2005</option><option value="2004">2004</option><option value="2003">2003</option><option value="2002">2002</option><option value="2001">2001</option><option value="2000">2000</option>
+</select>
+</div>
+</div>
+<div class="layer" data-layer="1:798" style="left:0px;top:calc(var(--unit) * 120);width:calc(var(--unit) * 780);height:calc(var(--unit) * 110)">
+<div class="layer" data-layer="1:799" style="left:0px;top:0px;width:calc(var(--unit) * 780);height:calc(var(--unit) * 40)">
+<span class="layer figma-copy" data-layer="1:800" style="left:0px;top:0px;width:calc(var(--unit) * 780);height:calc(var(--unit) * 40);color:rgb(255 255 255 / 1);font-weight:800;font-size:calc(var(--unit) * 32);line-height:calc(var(--unit) * 40);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_800 | escape }}</span></span>
+</div>
+<input class="layer field" data-layer="1:801" type="email" name="contact[email]" placeholder="Email Address" aria-label="Email Address" required autocomplete="email" style="left:0px;top:calc(var(--unit) * 50);width:calc(var(--unit) * 780);height:calc(var(--unit) * 60);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999);opacity:0.5">
+</div>
+</div>
+<button class="layer" data-layer="1:803" type="submit" style="left:0px;top:calc(var(--unit) * 363);width:calc(var(--unit) * 253);height:calc(var(--unit) * 60);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999)">
+<span class="layer-fill" aria-hidden="true" style="background:rgb(255 255 255 / 1)"></span>
+<span class="layer figma-copy" data-layer="1:804" style="left:calc(var(--unit) * 30);top:calc(var(--unit) * 12);width:calc(var(--unit) * 97);height:calc(var(--unit) * 36);color:rgb(210 177 151 / 1);font-weight:400;font-size:calc(var(--unit) * 28);line-height:calc(var(--unit) * 36.4);letter-spacing:0px;text-align:center;justify-content:center"><span>{{ section.settings.copy_804 | escape }}</span></span>
+<div class="layer" data-layer="1:805" style="left:calc(var(--unit) * 205);top:calc(var(--unit) * 12);width:calc(var(--unit) * 36);height:calc(var(--unit) * 36);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999)">
+<span class="layer-fill" aria-hidden="true" style="background:rgb(210 177 151 / 1)"></span>
+<div class="layer" data-layer="1:806" style="left:calc(var(--unit) * 23.173);top:calc(var(--unit) * 11.793);width:calc(var(--unit) * 8.2763);height:calc(var(--unit) * 12.414);transform:matrix(-1.0,0.0,0.0,1.0,0,0)">
+<svg aria-hidden="true" width="8.276" height="12.41" viewBox="0 0 8.276252 12.41379" preserveAspectRatio="none"><path d="M7.58572 12.4138C7.42929 12.4137 7.27754 12.3605 7.15538 12.2628L0.25894 6.74561C0.178145 6.681 0.112921 6.59904 0.0680972 6.50581C0.0232738 6.41257 -1.22505e-15 6.31045 0 6.207C0 6.10355 0.0232738 6.00142 0.0680972 5.90819C0.112921 5.81495 0.178145 5.73299 0.25894 5.66839L7.15538 0.151234C7.22611 0.0946307 7.3073 0.0525132 7.39431 0.0272863C7.48131 0.00205945 7.57244 -0.00578268 7.66248 0.00420746C7.75252 0.0141976 7.83971 0.0418246 7.91907 0.0855108C7.99844 0.129197 8.06841 0.188087 8.12502 0.258819C8.18162 0.32955 8.22374 0.410738 8.24897 0.497747C8.27419 0.584755 8.28203 0.67588 8.27204 0.76592C8.26205 0.855959 8.23443 0.943149 8.19074 1.02251C8.14706 1.10187 8.08817 1.17185 8.01743 1.22846L1.79271 6.207L8.01606 11.1855C8.12765 11.2748 8.20877 11.3965 8.24821 11.5338C8.28764 11.6711 8.28345 11.8173 8.2362 11.9522C8.18896 12.087 8.10099 12.2039 7.98446 12.2866C7.86794 12.3693 7.7286 12.4137 7.58572 12.4138Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/><path d="M7.58572 12.4138L7.58556 12.7138L7.58588 12.7138L7.58572 12.4138ZM7.15538 12.2628L6.96797 12.497L6.96802 12.4971L7.15538 12.2628ZM0.25894 6.74561L0.446349 6.51135L0.446299 6.51131L0.25894 6.74561ZM0 6.207L0.3 6.207L0 6.207ZM0.25894 5.66839L0.446299 5.90269L0.446349 5.90265L0.25894 5.66839ZM7.15538 0.151234L7.34279 0.385495L7.34282 0.385465L7.15538 0.151234ZM8.01743 1.22846L8.20481 1.46274L8.20488 1.46269L8.01743 1.22846ZM1.79271 6.207L1.60533 5.97271L1.31243 6.20697L1.6053 6.44126L1.79271 6.207ZM8.01606 11.1855L7.82865 11.4198L7.8287 11.4198L8.01606 11.1855ZM7.98446 12.2866L8.15808 12.5312L7.98446 12.2866ZM7.58572 12.4138L7.58588 12.1138C7.4975 12.1137 7.41176 12.0837 7.34274 12.0285L7.15538 12.2628L6.96802 12.4971C7.14333 12.6372 7.36109 12.7137 7.58556 12.7138L7.58572 12.4138ZM7.15538 12.2628L7.34279 12.0285L0.446349 6.51135L0.25894 6.74561L0.0715315 6.97987L6.96797 12.497L7.15538 12.2628ZM0.25894 6.74561L0.446299 6.51131C0.400651 6.47481 0.3638 6.4285 0.338474 6.37582L0.0680972 6.50581L-0.20228 6.63579C-0.137959 6.76959 -0.0443609 6.8872 0.0715807 6.97991L0.25894 6.74561ZM0.0680972 6.50581L0.338474 6.37582C0.313149 6.32315 0.3 6.26545 0.3 6.207L0 6.207L-0.3 6.207C-0.3 6.35545 -0.266602 6.502 -0.20228 6.63579L0.0680972 6.50581ZM0 6.207L0.3 6.207C0.3 6.14855 0.31315 6.09085 0.338474 6.03817L0.0680972 5.90819L-0.20228 5.7782C-0.266602 5.91199 -0.3 6.05854 -0.3 6.207L0 6.207ZM0.0680972 5.90819L0.338474 6.03817C0.363799 5.98549 0.400651 5.93919 0.446299 5.90269L0.25894 5.66839L0.0715807 5.43409C-0.0443602 5.5268 -0.137958 5.64441 -0.20228 5.7782L0.0680972 5.90819ZM0.25894 5.66839L0.446349 5.90265L7.34279 0.385495L7.15538 0.151234L6.96797 -0.0830266L0.0715315 5.43412L0.25894 5.66839ZM7.15538 0.151234L7.34282 0.385465C7.3828 0.353478 7.42868 0.329676 7.47785 0.31542L7.39431 0.0272863L7.31077 -0.260847C7.18592 -0.22465 7.06942 -0.164216 6.96793 -0.0829974L7.15538 0.151234ZM7.39431 0.0272863L7.47785 0.31542C7.52702 0.301164 7.57851 0.296732 7.6294 0.302378L7.66248 0.00420746L7.69556 -0.293963C7.56637 -0.308297 7.43561 -0.297045 7.31077 -0.260847L7.39431 0.0272863ZM7.66248 0.00420746L7.6294 0.302378C7.68028 0.308023 7.72955 0.323636 7.7744 0.348324L7.91907 0.0855108L8.06374 -0.177302C7.94987 -0.239987 7.82476 -0.279628 7.69556 -0.293963L7.66248 0.00420746ZM7.91907 0.0855108L7.7744 0.348324C7.81925 0.373011 7.8588 0.406291 7.89079 0.446264L8.12502 0.258819L8.35925 0.0713735C8.27803 -0.0301169 8.17762 -0.114617 8.06374 -0.177302L7.91907 0.0855108ZM8.12502 0.258819L7.89079 0.446264C7.92277 0.486236 7.94658 0.532117 7.96083 0.581287L8.24897 0.497747L8.5371 0.414206C8.5009 0.289359 8.44047 0.172864 8.35925 0.0713735L8.12502 0.258819ZM8.24897 0.497747L7.96083 0.581287C7.97509 0.630456 7.97952 0.681953 7.97387 0.732837L8.27204 0.76592L8.57022 0.799003C8.58455 0.669808 8.5733 0.539054 8.5371 0.414206L8.24897 0.497747ZM8.27204 0.76592L7.97387 0.732837C7.96823 0.783721 7.95262 0.832994 7.92793 0.877842L8.19074 1.02251L8.45356 1.16718C8.51624 1.05331 8.55588 0.928197 8.57022 0.799003L8.27204 0.76592ZM8.19074 1.02251L7.92793 0.877842C7.90324 0.922691 7.86996 0.962238 7.82999 0.994227L8.01743 1.22846L8.20488 1.46269C8.30637 1.38147 8.39087 1.28106 8.45356 1.16718L8.19074 1.02251ZM8.01743 1.22846L7.83005 0.994175L1.60533 5.97271L1.79271 6.207L1.98009 6.44128L8.20481 1.46274L8.01743 1.22846ZM1.79271 6.207L1.6053 6.44126L7.82865 11.4198L8.01606 11.1855L8.20346 10.9513L1.98011 5.97273L1.79271 6.207ZM8.01606 11.1855L7.8287 11.4198C7.89175 11.4703 7.93758 11.539 7.95986 11.6166L8.24821 11.5338L8.53655 11.451C8.47996 11.2539 8.36355 11.0793 8.20341 10.9512L8.01606 11.1855ZM8.24821 11.5338L7.95986 11.6166C7.98214 11.6942 7.97977 11.7768 7.95308 11.853L8.2362 11.9522L8.51933 12.0514C8.58713 11.8579 8.59315 11.6481 8.53655 11.451L8.24821 11.5338ZM8.2362 11.9522L7.95308 11.853C7.92638 11.9292 7.87668 11.9952 7.81085 12.0419L7.98446 12.2866L8.15808 12.5312C8.3253 12.4126 8.45153 12.2449 8.51933 12.0514L8.2362 11.9522ZM7.98446 12.2866L7.81085 12.0419C7.74501 12.0886 7.66629 12.1138 7.58556 12.1138L7.58572 12.4138L7.58588 12.7138C7.79092 12.7137 7.99087 12.6499 8.15808 12.5312L7.98446 12.2866Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+</div>
+</div>
+</button>
+</div>
+</div>
+<div class="layer" data-layer="1:807" style="left:calc(var(--unit) * 120);top:calc(var(--unit) * 583);width:calc(var(--unit) * 1680);height:calc(var(--unit) * 1)">
+<svg aria-hidden="true" width="1680" height="1" viewBox="0 0 1680 1" preserveAspectRatio="none"><path d="M1 -2C0.447715 -2 0 -1.55228 0 -1C0 -0.447715 0.447715 0 1 0L1 -1L1 -2ZM1679 0C1679.55 0 1680 -0.447715 1680 -1C1680 -1.55228 1679.55 -2 1679 -2L1679 -1L1679 0ZM1 -1L1 0L1679 0L1679 -1L1679 -2L1 -2L1 -1Z" fill-rule="nonzero" fill="rgb(255 255 255 / 0.6)"/></svg>
+</div>
+<div class="layer" data-layer="1:808" style="left:calc(var(--unit) * 120);top:calc(var(--unit) * 663);width:calc(var(--unit) * 1680);height:calc(var(--unit) * 164)">
+<div class="layer" data-layer="1:809" style="left:0px;top:0px;width:calc(var(--unit) * 219);height:calc(var(--unit) * 121)">
+<span class="layer figma-copy" data-layer="1:810" style="left:0px;top:0px;width:calc(var(--unit) * 219);height:calc(var(--unit) * 35);color:rgb(255 255 255 / 1);font-weight:800;font-size:calc(var(--unit) * 28);line-height:calc(var(--unit) * 35);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_810 | escape }}</span></span>
+<a class="layer action figma-copy" data-layer="1:811" href="{{ routes.root_url }}#approach" aria-label="About us" style="left:0px;top:calc(var(--unit) * 55);width:calc(var(--unit) * 219);height:calc(var(--unit) * 23);color:rgb(255 255 255 / 0.8);font-weight:500;font-size:calc(var(--unit) * 18);line-height:calc(var(--unit) * 22.5);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_811 | escape }}</span></a>
+<a class="layer action figma-copy" data-layer="1:812" href="{{ routes.root_url }}#advice" aria-label="Blog" style="left:0px;top:calc(var(--unit) * 98);width:calc(var(--unit) * 219);height:calc(var(--unit) * 23);color:rgb(255 255 255 / 0.8);font-weight:500;font-size:calc(var(--unit) * 18);line-height:calc(var(--unit) * 22.5);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_812 | escape }}</span></a>
+</div>
+<div class="layer" data-layer="1:813" style="left:calc(var(--unit) * 339);top:0px;width:calc(var(--unit) * 191);height:calc(var(--unit) * 78)">
+<span class="layer figma-copy" data-layer="1:814" style="left:0px;top:0px;width:calc(var(--unit) * 191);height:calc(var(--unit) * 35);color:rgb(255 255 255 / 1);font-weight:800;font-size:calc(var(--unit) * 28);line-height:calc(var(--unit) * 35);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_814 | escape }}</span></span>
+<a class="layer action figma-copy" data-layer="1:815" href="{{ routes.all_products_collection_url }}" aria-label="Potty training toilet" style="left:0px;top:calc(var(--unit) * 55);width:calc(var(--unit) * 191);height:calc(var(--unit) * 23);color:rgb(255 255 255 / 0.8);font-weight:500;font-size:calc(var(--unit) * 18);line-height:calc(var(--unit) * 22.5);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_815 | escape }}</span></a>
+</div>
+<div class="layer" data-layer="1:816" style="left:calc(var(--unit) * 650);top:0px;width:calc(var(--unit) * 146);height:calc(var(--unit) * 164)">
+<span class="layer figma-copy" data-layer="1:817" style="left:0px;top:0px;width:calc(var(--unit) * 146);height:calc(var(--unit) * 35);color:rgb(255 255 255 / 1);font-weight:800;font-size:calc(var(--unit) * 28);line-height:calc(var(--unit) * 35);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_817 | escape }}</span></span>
+<a class="layer action figma-copy" data-layer="1:818" href="mailto:business@cheertry.com" style="left:0px;top:calc(var(--unit) * 55);width:calc(var(--unit) * 146);height:calc(var(--unit) * 23);color:rgb(255 255 255 / 0.8);font-weight:500;font-size:calc(var(--unit) * 18);line-height:calc(var(--unit) * 22.5);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_818 | escape }}</span></a>
+<a class="layer action figma-copy" data-layer="1:819" href="#guide" style="left:0px;top:calc(var(--unit) * 98);width:calc(var(--unit) * 146);height:calc(var(--unit) * 23);color:rgb(255 255 255 / 0.8);font-weight:500;font-size:calc(var(--unit) * 18);line-height:calc(var(--unit) * 22.5);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_819 | escape }}</span></a>
+<a class="layer action figma-copy" data-layer="1:820" href="/policies/terms-of-service" style="left:0px;top:calc(var(--unit) * 141);width:calc(var(--unit) * 146);height:calc(var(--unit) * 23);color:rgb(255 255 255 / 0.8);font-weight:500;font-size:calc(var(--unit) * 18);line-height:calc(var(--unit) * 22.5);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_820 | escape }}</span></a>
+</div>
+</div>
+<div class="layer" data-layer="1:821" style="left:calc(var(--unit) * 120);top:calc(var(--unit) * 907);width:calc(var(--unit) * 1680);height:calc(var(--unit) * 40)">
+<div class="layer" data-layer="1:822" style="left:calc(var(--unit) * 1322.2);top:0px;width:calc(var(--unit) * 40);height:calc(var(--unit) * 40);overflow:hidden">
+<img src="{{ 'figma-35f99f812f38.webp' | asset_url }}" width="40" height="40" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover">
+</div>
+<div class="layer" data-layer="1:823" style="left:calc(var(--unit) * 1422.2);top:0px;width:calc(var(--unit) * 43.132);height:calc(var(--unit) * 40);overflow:hidden">
+<img src="{{ 'figma-b9ce6f119974.webp' | asset_url }}" width="43" height="40" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover">
+</div>
+<div class="layer" data-layer="1:824" style="left:calc(var(--unit) * 1525.3);top:0px;width:calc(var(--unit) * 54.667);height:calc(var(--unit) * 40);overflow:hidden">
+<img src="{{ 'figma-849c790c308b.webp' | asset_url }}" width="55" height="40" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;inset:auto;left:-23.539%;top:-35%;width:146.34%;height:171.32%;object-fit:fill">
+</div>
+<div class="layer" data-layer="1:825" style="left:calc(var(--unit) * 1640);top:0px;width:calc(var(--unit) * 40);height:calc(var(--unit) * 40)">
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 39.99973 40" preserveAspectRatio="none"><path d="M11.7169 0.139876C9.58887 0.240276 8.13566 0.579877 6.86526 1.07908C5.55045 1.59148 4.43605 2.27908 3.32724 3.39189C2.21844 4.50469 1.53564 5.6199 1.02684 6.9367C0.534434 8.2099 0.200833 9.66431 0.106833 11.7935C0.0128325 13.9227 -0.0079676 14.6071 0.00243244 20.0383C0.0128325 25.4696 0.0368326 26.1504 0.140033 28.284C0.241633 30.4116 0.580034 31.8644 1.07924 33.1352C1.59244 34.45 2.27924 35.564 3.39244 36.6732C4.50565 37.7824 5.62005 38.4636 6.94006 38.9732C8.21206 39.4648 9.66687 39.8 11.7957 39.8932C13.9245 39.9864 14.6097 40.008 20.0393 39.9976C25.4689 39.9872 26.1525 39.9632 28.2857 39.862C30.4189 39.7608 31.8641 39.42 33.1353 38.9232C34.4501 38.4088 35.565 37.7232 36.6734 36.6096C37.7818 35.496 38.4642 34.38 38.9726 33.0624C39.4654 31.7904 39.8002 30.3356 39.8926 28.2084C39.9858 26.0736 40.0078 25.392 39.9974 19.9615C39.987 14.5311 39.9626 13.8503 39.8614 11.7175C39.7602 9.58471 39.4214 8.1363 38.9226 6.8647C38.4086 5.54989 37.7226 4.43669 36.6098 3.32669C35.497 2.21668 34.3801 1.53468 33.0629 1.02748C31.7901 0.535077 30.3361 0.199476 28.2073 0.107476C26.0785 0.0154753 25.3933 -0.00812481 19.9617 0.00227523C14.5301 0.0126753 13.8501 0.0358754 11.7169 0.139876ZM11.9505 36.2952C10.0005 36.2104 8.94166 35.8864 8.23606 35.6152C7.30166 35.2552 6.63606 34.82 5.93285 34.1236C5.22965 33.4272 4.79765 32.7592 4.43285 31.8268C4.15885 31.1212 3.82885 30.0636 3.73765 28.1136C3.63844 26.006 3.61764 25.3732 3.60604 20.0335C3.59444 14.6939 3.61484 14.0619 3.70725 11.9535C3.79045 10.0051 4.11645 8.94511 4.38725 8.2399C4.74725 7.3043 5.18085 6.6399 5.87885 5.9371C6.57685 5.23429 7.24286 4.80149 8.17606 4.43669C8.88086 4.16149 9.93847 3.83429 11.8877 3.74149C13.9969 3.64149 14.6289 3.62149 19.9677 3.60989C25.3065 3.59829 25.9401 3.61829 28.0501 3.71109C29.9985 3.79589 31.0589 4.11869 31.7633 4.39109C32.6981 4.75109 33.3633 5.18349 34.0662 5.8827C34.769 6.5819 35.2022 7.2455 35.567 8.1807C35.8426 8.88351 36.1698 9.94071 36.2618 11.8911C36.3622 14.0003 36.385 14.6327 36.3946 19.9711C36.4042 25.3096 36.3854 25.9436 36.293 28.0512C36.2078 30.0012 35.8846 31.0604 35.613 31.7668C35.253 32.7008 34.819 33.3668 34.1205 34.0692C33.4221 34.7716 32.7569 35.2044 31.8233 35.5692C31.1193 35.844 30.0605 36.172 28.1129 36.2648C26.0037 36.364 25.3717 36.3848 20.0309 36.3964C14.6901 36.408 14.0601 36.3864 11.9509 36.2952M28.2549 9.31071C28.2557 9.78542 28.3973 10.2492 28.6617 10.6435C28.9261 11.0377 29.3015 11.3447 29.7404 11.5256C30.1793 11.7065 30.6619 11.7532 31.1274 11.6598C31.5928 11.5663 32.0201 11.3369 32.3551 11.0007C32.6902 10.6644 32.918 10.2363 33.0097 9.77051C33.1014 9.30475 33.053 8.82224 32.8705 8.38401C32.688 7.94579 32.3796 7.57153 31.9844 7.30856C31.5892 7.0456 31.1248 6.90575 30.6501 6.9067C30.0138 6.90797 29.4039 7.16194 28.9548 7.61276C28.5056 8.06357 28.2539 8.67432 28.2549 9.31071ZM9.73087 20.0199C9.74207 25.692 14.3485 30.2796 20.0193 30.2688C25.6901 30.258 30.2809 25.652 30.2701 19.9799C30.2593 14.3079 25.6517 9.71911 19.9801 9.73031C14.3085 9.74151 9.72007 14.3487 9.73087 20.0199ZM13.3333 20.0127C13.3307 18.6942 13.7191 17.4044 14.4495 16.3066C15.1799 15.2088 16.2194 14.3523 17.4366 13.8453C18.6538 13.3383 19.994 13.2036 21.2878 13.4583C22.5815 13.713 23.7707 14.3456 24.7049 15.2761C25.6391 16.2066 26.2764 17.3933 26.5362 18.686C26.796 19.9787 26.6667 21.3194 26.1645 22.5386C25.6623 23.7578 24.8099 24.8007 23.715 25.5355C22.6201 26.2702 21.3319 26.6638 20.0133 26.6664C19.1378 26.6682 18.2705 26.4976 17.4609 26.1642C16.6513 25.8308 15.9154 25.3411 15.295 24.7233C14.6747 24.1054 14.1822 23.3714 13.8456 22.5632C13.509 21.7549 13.3349 20.8883 13.3333 20.0127Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+</div>
+</div>
+</div>{% endform %}
+</div><div class="artwork art-mobile" style="--art-width:402;--art-height:891">
+{% form 'customer', id: 'cheertry-club-mobile' %}<div class="signup-feedback">{{ form.errors | default_errors }}{% if form.posted_successfully? %}<p role="status">Thanks for signing up.</p>{% endif %}</div><input type="hidden" name="contact[tags]" value="newsletter"><input type="hidden" name="contact[note][Birthday]" data-birthday><div class="layer frame" data-layer="1:1371" style="left:0px;top:0px;width:calc(var(--unit) * 402);height:calc(var(--unit) * 891)">
+<span class="layer-fill" aria-hidden="true" style="background:rgb(210 177 151 / 1)"></span>
+<div class="layer" data-layer="1:1372" style="left:calc(var(--unit) * 20);top:calc(var(--unit) * 80);width:calc(var(--unit) * 362);height:calc(var(--unit) * 437)">
+<div class="layer" data-layer="1:1373" style="left:0px;top:0px;width:calc(var(--unit) * 362);height:calc(var(--unit) * 211)">
+<div class="layer" data-layer="1:1374" style="left:calc(var(--unit) * 143);top:0px;width:calc(var(--unit) * 76);height:calc(var(--unit) * 63)">
+<svg aria-hidden="true" width="76" height="63" viewBox="0 0 76 63" preserveAspectRatio="none"><path d="M73.8607 6.18802L73.8219 6.18802C72.2777 5.7605 70.6868 6.68549 70.2678 8.23233L70.1204 8.78421C69.9807 9.32055 69.4297 9.63925 68.8943 9.49156C68.3588 9.35165 68.0484 8.79976 68.1881 8.27119L68.3355 7.71154C68.7468 6.1647 67.8311 4.57123 66.2791 4.15925C64.7348 3.73951 63.144 4.6645 62.725 6.21134L62.5775 6.771C62.4379 7.29956 61.8947 7.61049 61.367 7.47057C61.3592 7.47057 61.3515 7.47057 61.3359 7.47057C60.8082 7.33066 60.4978 6.78654 60.6375 6.25797L60.7927 5.68277C61.204 4.13593 60.2806 2.55023 58.7363 2.13049C57.192 1.71852 55.6012 2.63574 55.1822 4.18257L55.0347 4.73446C54.8873 5.2708 54.3363 5.58949 53.8009 5.4418C53.2654 5.29412 52.9473 4.74223 53.0869 4.20589L53.2344 3.66178C53.6457 2.11494 52.73 0.521468 51.1857 0.101723L51.1624 0.101723C49.6182 -0.318021 48.0274 0.599198 47.6083 2.15381L45.9321 8.41111C44.7759 12.7174 44.1939 17.1636 44.1939 21.6253L44.1939 22.3793C44.1939 25.4419 42.1452 28.3023 39.1265 28.8387C35.2232 29.5305 31.8088 26.5301 31.8088 22.7368C31.8088 22.7368 31.8088 23.6307 31.8088 20.3971C31.8088 16.7749 31.3354 13.1527 30.4042 9.6548L28.4021 2.16158C27.9908 0.614742 26.4 -0.31025 24.848 0.109495L24.8247 0.109495C23.2804 0.529239 22.357 2.12271 22.776 3.67732L22.9235 4.22144C23.0709 4.75778 22.745 5.30966 22.2095 5.45735C21.6741 5.60504 21.1231 5.28634 20.9757 4.75L20.8282 4.19812C20.4092 2.65128 18.8261 1.73406 17.2741 2.14603C15.7299 2.55801 14.8142 4.14371 15.2177 5.69832L15.3729 6.27352C15.5126 6.80209 15.2022 7.3462 14.6745 7.48612C14.6667 7.48612 14.659 7.48612 14.6434 7.48612C14.1158 7.62603 13.5726 7.31511 13.4329 6.78654L13.2854 6.22688C12.8741 4.68005 11.2833 3.75505 9.73131 4.1748C8.18705 4.59454 7.27136 6.18025 7.67488 7.72708L7.82233 8.28674C7.96201 8.82308 7.64384 9.36719 7.11616 9.50711C6.58071 9.64702 6.0375 9.3361 5.89006 8.79976L5.74262 8.24788C5.33134 6.70104 3.74052 5.77605 2.1885 6.19579L2.1497 6.19579C0.605439 6.62331 -0.318013 8.21678 0.101032 9.76362L0.846002 12.5619C1.77721 16.052 2.25058 19.6432 2.25058 23.2499L2.25058 26.9654C2.25058 43.211 12.9828 57.8244 28.7047 61.8197C52.4041 67.8438 73.7443 49.9736 73.7443 27.1986L73.7443 21.8507C73.7443 19.1768 74.0935 16.5184 74.7842 13.93L75.9016 9.75585C76.3129 8.20901 75.3972 6.61554 73.853 6.19579L73.8607 6.18802Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+</div>
+<div class="layer" data-layer="1:1375" style="left:0px;top:calc(var(--unit) * 103);width:calc(var(--unit) * 362);height:calc(var(--unit) * 108)">
+<h2 class="layer figma-copy" data-layer="1:1376" style="left:0px;top:0px;width:calc(var(--unit) * 362);height:calc(var(--unit) * 60);color:rgb(255 255 255 / 1);font-weight:800;font-size:calc(var(--unit) * 24);line-height:calc(var(--unit) * 30);letter-spacing:0px;text-align:center;justify-content:center"><span>{{ section.settings.copy_784 | escape }}</span></h2>
+<span class="layer figma-copy" data-layer="1:1377" style="left:0px;top:calc(var(--unit) * 63);width:calc(var(--unit) * 362);height:calc(var(--unit) * 45);color:rgb(255 255 255 / 1);font-weight:600;font-size:calc(var(--unit) * 12);line-height:calc(var(--unit) * 15);letter-spacing:0px;text-align:center;justify-content:center"><span>{{ section.settings.copy_785 | escape }}</span></span>
+</div>
+</div>
+<div class="layer" data-layer="1:1378" style="left:0px;top:calc(var(--unit) * 251);width:calc(var(--unit) * 362);height:calc(var(--unit) * 186)">
+<div class="layer" data-layer="1:1379" style="left:0px;top:0px;width:calc(var(--unit) * 362);height:calc(var(--unit) * 126)">
+<div class="layer" data-layer="1:1380" style="left:0px;top:0px;width:calc(var(--unit) * 362);height:calc(var(--unit) * 58)">
+<div class="layer" data-layer="1:1381" style="left:0px;top:0px;width:calc(var(--unit) * 362);height:calc(var(--unit) * 18)">
+<span class="layer figma-copy" data-layer="1:1382" style="left:0px;top:0px;width:calc(var(--unit) * 362);height:calc(var(--unit) * 18);color:rgb(255 255 255 / 1);font-weight:800;font-size:calc(var(--unit) * 14);line-height:calc(var(--unit) * 17.5);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_790 | escape }}</span></span>
+</div>
+<div class="layer" data-layer="1:1383" style="left:0px;top:calc(var(--unit) * 28);width:calc(var(--unit) * 362);height:calc(var(--unit) * 30)">
+<select class="layer" data-layer="1:1384" aria-label="Month" data-date-part="month" style="left:0px;top:0px;width:calc(var(--unit) * 114);height:calc(var(--unit) * 30);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999);opacity:0.5">
+<option value="">Month</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+</select>
+<select class="layer" data-layer="1:1386" aria-label="Day" data-date-part="day" style="left:calc(var(--unit) * 124);top:0px;width:calc(var(--unit) * 114);height:calc(var(--unit) * 30);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999);opacity:0.5">
+<option value="">Day</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option>
+</select>
+<select class="layer" data-layer="1:1388" aria-label="Year" data-date-part="year" style="left:calc(var(--unit) * 248);top:0px;width:calc(var(--unit) * 114);height:calc(var(--unit) * 30);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999);opacity:0.5">
+<option value="">Year</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012">2012</option><option value="2011">2011</option><option value="2010">2010</option><option value="2009">2009</option><option value="2008">2008</option><option value="2007">2007</option><option value="2006">2006</option><option value="2005">2005</option><option value="2004">2004</option><option value="2003">2003</option><option value="2002">2002</option><option value="2001">2001</option><option value="2000">2000</option>
+</select>
+</div>
+</div>
+<div class="layer" data-layer="1:1390" style="left:0px;top:calc(var(--unit) * 68);width:calc(var(--unit) * 362);height:calc(var(--unit) * 58)">
+<div class="layer" data-layer="1:1391" style="left:0px;top:0px;width:calc(var(--unit) * 362);height:calc(var(--unit) * 18)">
+<span class="layer figma-copy" data-layer="1:1392" style="left:0px;top:0px;width:calc(var(--unit) * 362);height:calc(var(--unit) * 18);color:rgb(255 255 255 / 1);font-weight:800;font-size:calc(var(--unit) * 14);line-height:calc(var(--unit) * 17.5);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_800 | escape }}</span></span>
+</div>
+<input class="layer field" data-layer="1:1393" type="email" name="contact[email]" placeholder="Email Address" aria-label="Email Address" required autocomplete="email" style="left:0px;top:calc(var(--unit) * 28);width:calc(var(--unit) * 362);height:calc(var(--unit) * 30);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999);opacity:0.5">
+</div>
+</div>
+<div class="layer" data-layer="1:1395" style="left:0px;top:calc(var(--unit) * 156);width:calc(var(--unit) * 362);height:calc(var(--unit) * 30)">
+<button class="layer" data-layer="1:1396" type="submit" style="left:0px;top:0px;width:calc(var(--unit) * 362);height:calc(var(--unit) * 30);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999)">
+<span class="layer-fill" aria-hidden="true" style="background:rgb(255 255 255 / 1)"></span>
+<span class="layer figma-copy" data-layer="1:1397" style="left:calc(var(--unit) * 20);top:calc(var(--unit) * 6);width:calc(var(--unit) * 322);height:calc(var(--unit) * 18);color:rgb(210 177 151 / 1);font-weight:600;font-size:calc(var(--unit) * 14);line-height:calc(var(--unit) * 18.2);letter-spacing:0px;text-align:center;justify-content:center"><span>{{ section.settings.copy_1397 | escape }}</span></span>
+</button>
+</div>
+</div>
+</div>
+<div class="layer" data-layer="1:1398" style="left:calc(var(--unit) * 30);top:calc(var(--unit) * 557);width:calc(var(--unit) * 342);height:calc(var(--unit) * 184)">
+<div class="layer" data-layer="1:1399" style="left:0px;top:0px;width:calc(var(--unit) * 342);height:calc(var(--unit) * 108)">
+<div class="layer" data-layer="1:1400" style="left:0px;top:0px;width:calc(var(--unit) * 342);height:calc(var(--unit) * 18)">
+<span class="layer figma-copy" data-layer="1:1401" style="left:0px;top:0px;width:calc(var(--unit) * 111);height:calc(var(--unit) * 18);color:rgb(255 255 255 / 1);font-weight:900;font-size:calc(var(--unit) * 14);line-height:calc(var(--unit) * 17.5);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_810 | escape }}</span></span>
+<div class="layer" data-layer="1:1402" style="left:calc(var(--unit) * 332);top:calc(var(--unit) * 9);width:calc(var(--unit) * 10);height:calc(var(--unit) * 1)">
+<svg aria-hidden="true" width="10" height="1" viewBox="0 0 10 1" preserveAspectRatio="none"><path d="M1 -2C0.447715 -2 0 -1.55228 0 -1C0 -0.447715 0.447715 0 1 0L1 -1L1 -2ZM9 0C9.55229 0 10 -0.447715 10 -1C10 -1.55228 9.55229 -2 9 -2L9 -1L9 0ZM1 -1L1 0L9 0L9 -1L9 -2L1 -2L1 -1Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+</div>
+</div>
+<div class="layer" data-layer="1:1403" style="left:0px;top:calc(var(--unit) * 38);width:calc(var(--unit) * 342);height:calc(var(--unit) * 50)">
+<a class="layer action figma-copy" data-layer="1:1404" href="{{ routes.root_url }}#approach" aria-label="About us" style="left:0px;top:0px;width:calc(var(--unit) * 52);height:calc(var(--unit) * 15);color:rgb(255 255 255 / 1);font-weight:400;font-size:calc(var(--unit) * 12);line-height:calc(var(--unit) * 15);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_811 | escape }}</span></a>
+<a class="layer action figma-copy" data-layer="1:1405" href="{{ routes.root_url }}#advice" aria-label="Blog" style="left:0px;top:calc(var(--unit) * 35);width:calc(var(--unit) * 27);height:calc(var(--unit) * 15);color:rgb(255 255 255 / 1);font-weight:400;font-size:calc(var(--unit) * 12);line-height:calc(var(--unit) * 15);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_812 | escape }}</span></a>
+</div>
+<div class="layer" data-layer="1:1406" style="left:0px;top:calc(var(--unit) * 108);width:calc(var(--unit) * 342);height:calc(var(--unit) * 1);opacity:0.20000000298023224">
+<svg aria-hidden="true" width="342" height="1" viewBox="0 0 342 1" preserveAspectRatio="none"><path d="M0 -0.5L0 0L342 0L342 -0.5L342 -1L0 -1L0 -0.5Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+</div>
+</div>
+<div class="layer" data-layer="1:1407" style="left:0px;top:calc(var(--unit) * 118);width:calc(var(--unit) * 342);height:calc(var(--unit) * 28)">
+<a class="layer action" data-layer="1:1408" href="{{ routes.all_products_collection_url }}" style="left:0px;top:0px;width:calc(var(--unit) * 342);height:calc(var(--unit) * 18)">
+<span class="layer figma-copy" data-layer="1:1409" style="left:0px;top:0px;width:calc(var(--unit) * 97);height:calc(var(--unit) * 18);color:rgb(255 255 255 / 1);font-weight:900;font-size:calc(var(--unit) * 14);line-height:calc(var(--unit) * 17.5);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_814 | escape }}</span></span>
+<div class="layer" data-layer="1:1410" style="left:calc(var(--unit) * 332);top:calc(var(--unit) * 4);width:calc(var(--unit) * 10);height:calc(var(--unit) * 10)">
+<svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" preserveAspectRatio="none"><path d="M5 0C5.55228 2.41411e-08 6 0.447715 6 1L6 4L9 4C9.55229 4 10 4.44772 10 5C10 5.55228 9.55229 6 9 6L6 6L6 9C6 9.55229 5.55228 10 5 10C4.44772 10 4 9.55229 4 9L4 6L1 6C0.447715 6 0 5.55228 0 5C0 4.44772 0.447715 4 1 4L4 4L4 1C4 0.447715 4.44772 -2.41411e-08 5 0Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+</div>
+</a>
+<div class="layer" data-layer="1:1413" style="left:0px;top:calc(var(--unit) * 28);width:calc(var(--unit) * 342);height:calc(var(--unit) * 1);opacity:0.20000000298023224">
+<svg aria-hidden="true" width="342" height="1" viewBox="0 0 342 1" preserveAspectRatio="none"><path d="M0 -0.5L0 0L342 0L342 -0.5L342 -1L0 -1L0 -0.5Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+</div>
+</div>
+<div class="layer" data-layer="1:1414" style="left:0px;top:calc(var(--unit) * 156);width:calc(var(--unit) * 342);height:calc(var(--unit) * 28)">
+<a class="layer action" data-layer="1:1415" href="#guide" style="left:0px;top:0px;width:calc(var(--unit) * 342);height:calc(var(--unit) * 18)">
+<span class="layer figma-copy" data-layer="1:1416" style="left:0px;top:0px;width:calc(var(--unit) * 60);height:calc(var(--unit) * 18);color:rgb(255 255 255 / 1);font-weight:900;font-size:calc(var(--unit) * 14);line-height:calc(var(--unit) * 17.5);letter-spacing:0px;text-align:left;justify-content:center"><span>{{ section.settings.copy_817 | escape }}</span></span>
+<div class="layer" data-layer="1:1417" style="left:calc(var(--unit) * 332);top:calc(var(--unit) * 4);width:calc(var(--unit) * 10);height:calc(var(--unit) * 10)">
+<svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" preserveAspectRatio="none"><path d="M5 0C5.55228 2.41411e-08 6 0.447715 6 1L6 4L9 4C9.55229 4 10 4.44772 10 5C10 5.55228 9.55229 6 9 6L6 6L6 9C6 9.55229 5.55228 10 5 10C4.44772 10 4 9.55229 4 9L4 6L1 6C0.447715 6 0 5.55228 0 5C0 4.44772 0.447715 4 1 4L4 4L4 1C4 0.447715 4.44772 -2.41411e-08 5 0Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+</div>
+</a>
+<div class="layer" data-layer="1:1420" style="left:0px;top:calc(var(--unit) * 28);width:calc(var(--unit) * 342);height:calc(var(--unit) * 1);opacity:0.20000000298023224">
+<svg aria-hidden="true" width="342" height="1" viewBox="0 0 342 1" preserveAspectRatio="none"><path d="M0 -0.5L0 0L342 0L342 -0.5L342 -1L0 -1L0 -0.5Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+</div>
+</div>
+</div>
+<div class="layer" data-layer="1:1421" style="left:calc(var(--unit) * 92.326);top:calc(var(--unit) * 781);width:calc(var(--unit) * 217.35);height:calc(var(--unit) * 30)">
+<div class="layer" data-layer="1:1422" style="left:0px;top:0px;width:calc(var(--unit) * 30);height:calc(var(--unit) * 30);overflow:hidden">
+<img src="{{ 'figma-35f99f812f38.webp' | asset_url }}" width="30" height="30" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover">
+</div>
+<div class="layer" data-layer="1:1423" style="left:calc(var(--unit) * 58);top:0px;width:calc(var(--unit) * 32.349);height:calc(var(--unit) * 30);overflow:hidden">
+<img src="{{ 'figma-b9ce6f119974.webp' | asset_url }}" width="32" height="30" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover">
+</div>
+<div class="layer" data-layer="1:1424" style="left:calc(var(--unit) * 118.35);top:0px;width:calc(var(--unit) * 41);height:calc(var(--unit) * 30);overflow:hidden">
+<img src="{{ 'figma-849c790c308b.webp' | asset_url }}" width="41" height="30" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;inset:auto;left:-23.539%;top:-35%;width:146.34%;height:171.32%;object-fit:fill">
+</div>
+<div class="layer" data-layer="1:1425" style="left:calc(var(--unit) * 187.35);top:0px;width:calc(var(--unit) * 30);height:calc(var(--unit) * 30)">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 29.9998 30" preserveAspectRatio="none"><path d="M8.78766 0.104907C7.19165 0.180207 6.10175 0.434908 5.14894 0.809309C4.16284 1.19361 3.32704 1.70931 2.49543 2.54392C1.66383 3.37852 1.15173 4.21492 0.770127 5.20252C0.400826 6.15743 0.150625 7.24823 0.0801246 8.84514C0.00962436 10.442 -0.0059757 10.9553 0.00182433 15.0288C0.00962436 19.1022 0.0276244 19.6128 0.105025 21.213C0.181225 22.8087 0.435026 23.8983 0.809427 24.8514C1.19433 25.8375 1.70943 26.673 2.54433 27.5049C3.37924 28.3368 4.21504 28.8477 5.20504 29.2299C6.15905 29.5986 7.25015 29.85 8.84676 29.9199C10.4434 29.9898 10.9573 30.006 15.0295 29.9982C19.1017 29.9904 19.6144 29.9724 21.2143 29.8965C22.8142 29.8206 23.8981 29.565 24.8515 29.1924C25.8376 28.8066 26.6737 28.2924 27.505 27.4572C28.3363 26.622 28.8481 25.785 29.2294 24.7968C29.599 23.8428 29.8501 22.7517 29.9194 21.1563C29.9893 19.5552 30.0058 19.044 29.998 14.9712C29.9902 10.8983 29.9719 10.3877 29.896 8.78814C29.8201 7.18853 29.566 6.10223 29.1919 5.14852C28.8064 4.16242 28.2919 3.32752 27.4573 2.49501C26.6227 1.66251 25.7851 1.15101 24.7972 0.770609C23.8426 0.401308 22.7521 0.149607 21.1555 0.0806067C19.5589 0.0116065 19.045 -0.0060936 14.9713 0.00170642C10.8976 0.00950645 10.3876 0.0269065 8.78766 0.104907ZM8.96286 27.2214C7.50035 27.1578 6.70625 26.9148 6.17705 26.7114C5.47624 26.4414 4.97704 26.115 4.44964 25.5927C3.92224 25.0704 3.59824 24.5694 3.32464 23.8701C3.11914 23.3409 2.87163 22.5477 2.80323 21.0852C2.72883 19.5045 2.71323 19.0299 2.70453 15.0252C2.69583 11.0204 2.71113 10.5464 2.78043 8.96514C2.84283 7.50383 3.08734 6.70883 3.29044 6.17993C3.56044 5.47823 3.88564 4.97992 4.40914 4.45282C4.93264 3.92572 5.43214 3.60112 6.13205 3.32752C6.66065 3.12112 7.45385 2.87572 8.91576 2.80612C10.4977 2.73112 10.9717 2.71612 14.9758 2.70742C18.9799 2.69872 19.4551 2.71372 21.0376 2.78332C22.4989 2.84692 23.2942 3.08902 23.8225 3.29332C24.5236 3.56332 25.0225 3.88762 25.5496 4.41202C26.0767 4.93642 26.4016 5.43413 26.6752 6.13553C26.8819 6.66263 27.1273 7.45553 27.1963 8.91834C27.2716 10.5002 27.2887 10.9745 27.2959 14.9784C27.3031 18.9822 27.289 19.4577 27.2197 21.0384C27.1558 22.5009 26.9134 23.2953 26.7097 23.8251C26.4397 24.5256 26.1142 25.0251 25.5904 25.5519C25.0666 26.0787 24.5677 26.4033 23.8675 26.6769C23.3395 26.883 22.5454 27.129 21.0847 27.1986C19.5028 27.273 19.0288 27.2886 15.0232 27.2973C11.0176 27.306 10.5451 27.2898 8.96316 27.2214M21.1912 6.98303C21.1918 7.33906 21.298 7.68692 21.4963 7.98261C21.6946 8.27831 21.9761 8.50855 22.3053 8.64422C22.6345 8.77989 22.9965 8.8149 23.3455 8.74481C23.6946 8.67473 24.015 8.5027 24.2663 8.25049C24.5176 7.99827 24.6885 7.6772 24.7573 7.32788C24.8261 6.97856 24.7897 6.61668 24.6529 6.28801C24.516 5.95934 24.2847 5.67864 23.9883 5.48142C23.6919 5.2842 23.3436 5.17931 22.9876 5.18002C22.5103 5.18098 22.0529 5.37145 21.7161 5.70957C21.3792 6.04768 21.1904 6.50574 21.1912 6.98303ZM7.29815 15.015C7.30655 19.269 10.7614 22.7097 15.0145 22.7016C19.2676 22.6935 22.7107 19.239 22.7026 14.985C22.6945 10.7309 19.2388 7.28933 14.9851 7.29773C10.7314 7.30613 7.29005 10.7615 7.29815 15.015ZM9.99996 15.0096C9.998 14.0206 10.2893 13.0533 10.8371 12.23C11.3849 11.4066 12.1646 10.7642 13.0775 10.384C13.9904 10.0037 14.9955 9.9027 15.9658 10.0937C16.9361 10.2847 17.828 10.7592 18.5287 11.4571C19.2293 12.155 19.7073 13.0449 19.9022 14.0145C20.097 14.984 20 15.9896 19.6234 16.904C19.2467 17.8184 18.6074 18.6006 17.7862 19.1516C16.965 19.7027 15.9989 19.9978 15.01 19.9998C14.3533 20.0012 13.7028 19.8732 13.0957 19.6231C12.4885 19.3731 11.9365 19.0059 11.4713 18.5425C11.006 18.0791 10.6366 17.5285 10.3842 16.9224C10.1317 16.3162 10.0012 15.6662 9.99996 15.0096Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+</div>
+</div>
+</div>{% endform %}
+</div>
+</footer>
+
+{% schema %}
+{
+  "name": "Cheertry footer",
+  "settings": [
+    {
+      "type": "text",
+      "id": "copy_784",
+      "label": "Parenting Tips That Grow With Your Child.",
+      "default": "Parenting Tips That Grow With Your Child."
+    },
+    {
+      "type": "textarea",
+      "id": "copy_785",
+      "label": "Enter your little one's birthday to receive age",
+      "default": "Enter your little one's birthday to receive age-specific Montessori guides, potty training milestones, and exclusive Cheertry offers right to your inbox."
+    },
+    {
+      "type": "text",
+      "id": "copy_790",
+      "label": "Child's date of birth",
+      "default": "Child's date of birth"
+    },
+    {
+      "type": "text",
+      "id": "copy_800",
+      "label": "Email Address",
+      "default": "Email Address"
+    },
+    {
+      "type": "text",
+      "id": "copy_804",
+      "label": "Submit",
+      "default": "Submit"
+    },
+    {
+      "type": "text",
+      "id": "copy_810",
+      "label": "About cheertry",
+      "default": "About cheertry"
+    },
+    {
+      "type": "text",
+      "id": "copy_811",
+      "label": "About us",
+      "default": "About us"
+    },
+    {
+      "type": "text",
+      "id": "copy_812",
+      "label": "Blog",
+      "default": "Blog"
+    },
+    {
+      "type": "text",
+      "id": "copy_814",
+      "label": "Out products",
+      "default": "Out products"
+    },
+    {
+      "type": "text",
+      "id": "copy_815",
+      "label": "Potty training toilet",
+      "default": "Potty training toilet"
+    },
+    {
+      "type": "text",
+      "id": "copy_817",
+      "label": "Support",
+      "default": "Support"
+    },
+    {
+      "type": "text",
+      "id": "copy_818",
+      "label": "Contact us",
+      "default": "Contact us"
+    },
+    {
+      "type": "text",
+      "id": "copy_819",
+      "label": "Help & FAQs",
+      "default": "Help & FAQs"
+    },
+    {
+      "type": "text",
+      "id": "copy_820",
+      "label": "Terms of service",
+      "default": "Terms of service"
+    },
+    {
+      "type": "text",
+      "id": "copy_1397",
+      "label": "Sign Up",
+      "default": "Sign Up"
+    }
+  ]
+}
+{% endschema %}
