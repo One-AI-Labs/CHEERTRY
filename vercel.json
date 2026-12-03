@@ -3,5 +3,12 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "mkdir -p dist/theme && cp Preview.html dist/index.html && cp -R theme/assets dist/theme/",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/:preview([Pp]review(?:\\.html)?)",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
 }
