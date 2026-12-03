@@ -1,0 +1,51 @@
+<section id="kit" class="story kit">
+<div class="inner"><h2>{{ section.settings.copy_504 | escape }}</h2><div class="kit-grid"><a class="kit-card" href="{{ section.settings.product.url | default: routes.all_products_collection_url }}"><h3>{{ section.settings.copy_518 | escape }}</h3><p>{{ section.settings.copy_519 | escape }}</p><img src="{{ 'cheer-521.webp' | asset_url }}" alt="The Realistic Potty" width="800" height="640" loading="lazy"></a><a class="kit-card" href="{{ section.settings.product.url | default: routes.all_products_collection_url }}"><h3>{{ section.settings.copy_524 | escape }}</h3><p>{{ section.settings.copy_525 | escape }}</p><img src="{{ 'cheer-527.webp' | asset_url }}" alt="Potty Learning Kit" width="800" height="640" loading="lazy"></a></div><a class="pill" href="{{ section.settings.product.url | default: routes.all_products_collection_url }}">{{ section.settings.copy_1042 | escape }}</a></div>
+</section>
+{% schema %}
+{
+  "name": "Fast-Track Potty Set",
+  "settings": [
+    {
+      "type": "text",
+      "id": "copy_518",
+      "label": "The Realistic Potty",
+      "default": "The Realistic Potty"
+    },
+    {
+      "type": "text",
+      "id": "copy_519",
+      "label": "A 2-in-1 design that mimics the real thing,",
+      "default": "A 2-in-1 design that mimics the real thing, ensuring comfort and a seamless transition."
+    },
+    {
+      "type": "text",
+      "id": "copy_524",
+      "label": "Potty Learning Kit",
+      "default": "Potty Learning Kit"
+    },
+    {
+      "type": "text",
+      "id": "copy_525",
+      "label": "Storybooks, charts, and cards that connect ",
+      "default": "Storybooks, charts, and cards that connect brain to bladder for faster success."
+    },
+    {
+      "type": "text",
+      "id": "copy_504",
+      "label": "The Fast-Track Potty Set",
+      "default": "The Fast-Track Potty Set"
+    },
+    {
+      "type": "text",
+      "id": "copy_1042",
+      "label": "BUY NOW",
+      "default": "BUY NOW"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Featured kit"
+    }
+  ]
+}
+{% endschema %}

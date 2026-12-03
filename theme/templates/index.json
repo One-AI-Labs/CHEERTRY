@@ -1,0 +1,30 @@
+{
+  "sections": {
+    "cheertry-hero": {
+      "type": "cheertry-hero"
+    },
+    "cheertry-reviews": {
+      "type": "cheertry-reviews"
+    },
+    "cheertry-kit": {
+      "type": "cheertry-kit"
+    },
+    "cheertry-guide": {
+      "type": "cheertry-guide"
+    },
+    "cheertry-approach": {
+      "type": "cheertry-approach"
+    },
+    "cheertry-advice": {
+      "type": "cheertry-advice"
+    }
+  },
+  "order": [
+    "cheertry-hero",
+    "cheertry-reviews",
+    "cheertry-kit",
+    "cheertry-guide",
+    "cheertry-approach",
+    "cheertry-advice"
+  ]
+}

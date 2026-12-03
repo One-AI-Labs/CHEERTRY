@@ -1,0 +1,33 @@
+<section id="hero" class="story hero">
+<nav aria-label="Main navigation"><a class="wordmark" href="#hero">CHEERTRY</a><div class="desktop-links"><a href="{{ section.settings.product.url | default: routes.all_products_collection_url }}">Shop</a><a href="#club">Club</a><a href="#approach">About us</a><a href="#guide">Discover Our Approach</a></div><div class="nav-actions">{% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">Sign in</a>{% endif %}<a href="{{ routes.cart_url }}">Bag</a><button data-open="menu" class="menu" aria-label="Open menu">☰</button></div></nav><picture class="hero-photo"><source media="(max-width:699px)" srcset="{{ 'cheer-848.webp' | asset_url }}"><img src="{{ 'cheer-148.webp' | asset_url }}" alt="" width="800" height="640" fetchpriority="high"></picture><div class="hero-copy"><h1>{{ section.settings.copy_150 | escape }}</h1><p>{{ section.settings.copy_151 | escape }}</p><a class="pill gold" href="#kit">{{ section.settings.copy_153 | escape }}</a></div><div class="benefits"><span>Baby Safe</span><span>30-Day Easy Returns</span><span>Free shipping</span></div><dialog id="menu" aria-labelledby="menu-heading"><div class="dialog-body"><button class="close" data-close aria-label="Close">×</button><h2 id="menu-heading">Cheertry</h2><nav class="menu-links"><a href="{{ section.settings.product.url | default: routes.all_products_collection_url }}">Shop</a><a href="#club">Club</a><a href="#approach">About us</a><a href="#guide">Discover Our Approach</a><a href="{{ routes.cart_url }}">Shopping bag</a></nav></div></dialog>
+</section>
+{% schema %}
+{
+  "name": "Cheertry hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "copy_150",
+      "label": "A Faster Way to \"Go.\"",
+      "default": "A Faster Way to \"Go.\""
+    },
+    {
+      "type": "text",
+      "id": "copy_151",
+      "label": "No endless research. Just grab and \"Go.\"",
+      "default": "No endless research. Just grab and \"Go.\""
+    },
+    {
+      "type": "text",
+      "id": "copy_153",
+      "label": "Explore the Kit",
+      "default": "Explore the Kit"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Featured product"
+    }
+  ]
+}
+{% endschema %}

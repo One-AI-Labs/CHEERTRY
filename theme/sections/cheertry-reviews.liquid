@@ -1,0 +1,250 @@
+<section id="reviews" class="story reviews">
+<div class="inner"><h2>{{ section.settings.copy_384 | escape }}</h2><p>{{ section.settings.copy_385 | escape }}</p><div class="rating"><strong>{{ section.settings.copy_388 | escape }}</strong><span aria-label="5 stars">★★★★★</span><small>{{ section.settings.copy_396 | escape }}</small><button type="button" data-open="more-reviews" aria-haspopup="dialog">{{ section.settings.copy_398 | escape }}</button></div><div class="reviews-grid"><article class="review"><img src="{{ 'cheer-404.webp' | asset_url }}" alt="" width="800" height="640" loading="lazy"><div><span class="eyebrow">{{ section.settings.copy_406 | escape }}</span><h3>{{ section.settings.copy_407 | escape }}</h3><p class="byline">{{ section.settings.copy_413 | escape }} · {{ section.settings.copy_414 | escape }}</p></div></article><article class="review"><img src="{{ 'cheer-424.webp' | asset_url }}" alt="" width="800" height="640" loading="lazy"><div><span class="eyebrow">{{ section.settings.copy_427 | escape }}</span><h3>{{ section.settings.copy_428 | escape }}</h3><p>{{ section.settings.copy_429 | escape }}</p><p class="byline">{{ section.settings.copy_431 | escape }}</p></div></article><article class="review"><img src="{{ 'cheer-441.webp' | asset_url }}" alt="" width="800" height="640" loading="lazy"><div><span class="eyebrow">{{ section.settings.copy_444 | escape }}</span><h3>{{ section.settings.copy_445 | escape }}</h3><p>{{ section.settings.copy_446 | escape }}</p><p class="byline">{{ section.settings.copy_452 | escape }} · {{ section.settings.copy_453 | escape }}</p></div></article><article class="review"><div><span class="eyebrow">{{ section.settings.copy_466 | escape }}</span><h3>{{ section.settings.copy_470 | escape }}</h3><p class="byline">{{ section.settings.copy_467 | escape }}</p></div></article><article class="review"><img src="{{ 'cheer-480.webp' | asset_url }}" alt="" width="800" height="640" loading="lazy"><div><span class="eyebrow">{{ section.settings.copy_482 | escape }}</span><h3>{{ section.settings.copy_483 | escape }}</h3><p class="byline">{{ section.settings.copy_489 | escape }} · {{ section.settings.copy_490 | escape }}</p></div></article></div><button type="button" data-open="offer" aria-haspopup="dialog">{{ section.settings.copy_498 | escape }}</button></div><dialog id="more-reviews" aria-labelledby="more-reviews-heading"><div class="dialog-body"><button class="close" data-close aria-label="Close">×</button><h2 id="more-reviews-heading">View more reviews</h2><blockquote><p>{{ section.settings.copy_977 | escape }}</p><cite>{{ section.settings.copy_975 | escape }}</cite></blockquote><blockquote><p>{{ section.settings.copy_984 | escape }}</p><cite>{{ section.settings.copy_986 | escape }}</cite></blockquote><blockquote><p>{{ section.settings.copy_995 | escape }}</p><cite>{{ section.settings.copy_996 | escape }}</cite></blockquote><blockquote><p>{{ section.settings.copy_1015 | escape }}</p><cite>{{ section.settings.copy_1013 | escape }}</cite></blockquote><div class="review-credits"><p>{{ section.settings.copy_967 | escape }} <small>@Taylor Phillips</small></p><p>{{ section.settings.copy_975 | escape }} <small>@Kaitlyn Campos</small></p><p>{{ section.settings.copy_1001 | escape }} <small>@Claudia maguito</small></p><p>{{ section.settings.copy_1013 | escape }} <small>@Maria</small></p></div></div></dialog><dialog id="offer" aria-labelledby="offer-heading"><div class="dialog-body"><button class="close" data-close aria-label="Close">×</button><h2 id="offer-heading">{{ section.settings.copy_365 | escape }}</h2><p>{{ section.settings.copy_366 | escape }}</p><p>{{ section.settings.copy_376 | escape }}</p><a href="#club" class="pill">{{ section.settings.copy_372 | escape }}</a></div></dialog>
+</section>
+{% schema %}
+{
+  "name": "Parent reviews",
+  "settings": [
+    {
+      "type": "text",
+      "id": "copy_406",
+      "label": "The \"Visual Learner\"",
+      "default": "The \"Visual Learner\""
+    },
+    {
+      "type": "text",
+      "id": "copy_407",
+      "label": "The vocabulary cards are a game changer!",
+      "default": "The vocabulary cards are a game changer!"
+    },
+    {
+      "type": "text",
+      "id": "copy_413",
+      "label": "David K.",
+      "default": "David K."
+    },
+    {
+      "type": "text",
+      "id": "copy_414",
+      "label": "Dad of a 22-month-old",
+      "default": "Dad of a 22-month-old"
+    },
+    {
+      "type": "text",
+      "id": "copy_427",
+      "label": "The \"Gift Giver\"",
+      "default": "The \"Gift Giver\""
+    },
+    {
+      "type": "text",
+      "id": "copy_428",
+      "label": "The best gift for turning two.",
+      "default": "The best gift for turning two."
+    },
+    {
+      "type": "textarea",
+      "id": "copy_429",
+      "label": "\"Bought this for my grandson's 2nd birthday",
+      "default": "\"Bought this for my grandson's 2nd birthday. My daughter was dreading potty training, but this kit made her feel so supported. The packaging is beautiful (very giftable!), and the quality of the books and cards is library-grade. My grandson calls it 'My Potty' and reads the books to his teddy bear. It’s wonderful to see him learning happily instead of crying.\""
+    },
+    {
+      "type": "text",
+      "id": "copy_431",
+      "label": "Grandma Linda, verified buyer",
+      "default": "Grandma Linda, verified buyer"
+    },
+    {
+      "type": "text",
+      "id": "copy_444",
+      "label": "The \"Overwhelmed Parent\"",
+      "default": "The \"Overwhelmed Parent\""
+    },
+    {
+      "type": "text",
+      "id": "copy_445",
+      "label": "Finally, a roadmap instead of just a plasti",
+      "default": "Finally, a roadmap instead of just a plastic chair."
+    },
+    {
+      "type": "textarea",
+      "id": "copy_446",
+      "label": "\"I was drowning in Google searches and conf",
+      "default": "\"I was drowning in Google searches and conflicting advice about potty training. I almost bought a cheap potty, but decided to invest in the Cheertry kit instead. BEST. DECISION. EVER. The potty itself is fantastic (my son loves the flush sound!), but the Parent Guide is the real MVP. It gave me a literal script for Day 1. No more guessing. We followed the 4-step plan, and he was out of diapers in 5 days. It felt like having a coach in the bathroom with us.\""
+    },
+    {
+      "type": "text",
+      "id": "copy_452",
+      "label": "Sarah M.",
+      "default": "Sarah M."
+    },
+    {
+      "type": "text",
+      "id": "copy_453",
+      "label": "Mom of a 2.5-year-old",
+      "default": "Mom of a 2.5-year-old"
+    },
+    {
+      "type": "text",
+      "id": "copy_466",
+      "label": "FranSally",
+      "default": "FranSally"
+    },
+    {
+      "type": "textarea",
+      "id": "copy_470",
+      "label": "\"We struggled with potty training for month",
+      "default": "\"We struggled with potty training for months until we found Cheertry. It turned a stressful parenting battle into a calm, fast win.\""
+    },
+    {
+      "type": "text",
+      "id": "copy_467",
+      "label": "@FranSally",
+      "default": "@FranSally"
+    },
+    {
+      "type": "text",
+      "id": "copy_482",
+      "label": "The \"Montessori Mom\"",
+      "default": "The \"Montessori Mom\""
+    },
+    {
+      "type": "text",
+      "id": "copy_483",
+      "label": "Designed for true independence.",
+      "default": "Designed for true independence."
+    },
+    {
+      "type": "text",
+      "id": "copy_489",
+      "label": "Emily R.",
+      "default": "Emily R."
+    },
+    {
+      "type": "text",
+      "id": "copy_490",
+      "label": "verified buyer",
+      "default": "verified buyer"
+    },
+    {
+      "type": "text",
+      "id": "copy_977",
+      "label": "\"The step-by-step visual cards helped him d",
+      "default": "\"The step-by-step visual cards helped him do it all by himself!\""
+    },
+    {
+      "type": "text",
+      "id": "copy_975",
+      "label": "Kaitlyn Campos",
+      "default": "Kaitlyn Campos"
+    },
+    {
+      "type": "textarea",
+      "id": "copy_984",
+      "label": "\"The graduation ceremony was a huge hit! He",
+      "default": "\"The graduation ceremony was a huge hit! He is so proud and wears his gold medal everywhere.\""
+    },
+    {
+      "type": "text",
+      "id": "copy_986",
+      "label": "Taylor Phillips",
+      "default": "Taylor Phillips"
+    },
+    {
+      "type": "textarea",
+      "id": "copy_995",
+      "label": "\"We struggled with potty training for month",
+      "default": "\"We struggled with potty training for months until we found Cheertry. It turned a stressful parenting battle into a calm, fast win.\""
+    },
+    {
+      "type": "text",
+      "id": "copy_996",
+      "label": "FranSally",
+      "default": "FranSally"
+    },
+    {
+      "type": "text",
+      "id": "copy_1015",
+      "label": "\"No more late-night Google searches. The Pa",
+      "default": "\"No more late-night Google searches. The Parent Guide gave us a literal script for Day 1.\""
+    },
+    {
+      "type": "text",
+      "id": "copy_1013",
+      "label": "Maria",
+      "default": "Maria"
+    },
+    {
+      "type": "text",
+      "id": "copy_384",
+      "label": "Thousands of Potty Training Toilets deliver",
+      "default": "Thousands of Potty Training Toilets delivered across the Amazon"
+    },
+    {
+      "type": "text",
+      "id": "copy_385",
+      "label": "Thousands of trusted reviews from people li",
+      "default": "Thousands of trusted reviews from people like you"
+    },
+    {
+      "type": "text",
+      "id": "copy_388",
+      "label": "5.0",
+      "default": "5.0"
+    },
+    {
+      "type": "text",
+      "id": "copy_396",
+      "label": "Based on 6,000 reviews",
+      "default": "Based on 6,000 reviews"
+    },
+    {
+      "type": "text",
+      "id": "copy_398",
+      "label": "View more reviews",
+      "default": "View more reviews"
+    },
+    {
+      "type": "text",
+      "id": "copy_498",
+      "label": "GET 25% OFF",
+      "default": "GET 25% OFF"
+    },
+    {
+      "type": "text",
+      "id": "copy_365",
+      "label": "SIGN UP FOR\n25% OFF",
+      "default": "SIGN UP FOR\n25% OFF"
+    },
+    {
+      "type": "textarea",
+      "id": "copy_366",
+      "label": "Register now and enjoy a 25% discount, plus",
+      "default": "Register now and enjoy a 25% discount, plus exclusive access to our most favorable promotions!"
+    },
+    {
+      "type": "text",
+      "id": "copy_376",
+      "label": "By submitting my email, I consent to receiv",
+      "default": "By submitting my email, I consent to receive marketing emails from cheertry."
+    },
+    {
+      "type": "text",
+      "id": "copy_372",
+      "label": "Sign up",
+      "default": "Sign up"
+    },
+    {
+      "type": "text",
+      "label": "Taylor Phillips",
+      "id": "copy_967",
+      "default": "Taylor Phillips"
+    },
+    {
+      "type": "text",
+      "label": "Claudia maguito",
+      "id": "copy_1001",
+      "default": "Claudia maguito"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,45 @@
+<section id="advice" class="story advice">
+<div class="inner"><div class="rail-heading"><div><h2>{{ section.settings.copy_762 | escape }}</h2><p>{{ section.settings.copy_763 | escape }}</p></div><div class="arrows"><button data-slide="-1" aria-controls="reading-cards" aria-label="Previous cards">←</button><button data-slide="1" aria-controls="reading-cards" aria-label="Next cards">→</button></div></div><div class="rail" id="reading-cards" tabindex="0"><article class="advice-card"><img src="{{ 'cheer-1325.webp' | asset_url }}" alt="" width="800" height="640" loading="lazy"><h3>{{ section.settings.copy_1327 | escape }}</h3><p>{{ section.settings.copy_1328 | escape }}</p></article><article class="advice-card"><img src="{{ 'cheer-1331.webp' | asset_url }}" alt="" width="800" height="640" loading="lazy"><h3>{{ section.settings.copy_1327 | escape }}</h3><p>{{ section.settings.copy_1328 | escape }}</p></article><article class="advice-card"><img src="{{ 'cheer-1337.webp' | asset_url }}" alt="" width="800" height="640" loading="lazy"><h3>{{ section.settings.copy_1327 | escape }}</h3><p>{{ section.settings.copy_1328 | escape }}</p></article></div><a class="pill" href="{{ section.settings.blog.url | default: '#article-detail' }}">{{ section.settings.copy_778 | escape }}</a><details id="article-detail"><summary>{{ section.settings.copy_1327 | escape }}</summary><p>{{ section.settings.copy_1328 | escape }}</p></details></div>
+</section>
+{% schema %}
+{
+  "name": "Good Advice",
+  "settings": [
+    {
+      "type": "text",
+      "id": "copy_1327",
+      "label": "Comfort & Transition",
+      "default": "Comfort & Transition"
+    },
+    {
+      "type": "textarea",
+      "id": "copy_1328",
+      "label": "A soft, warm seat helps muscles relax—essen",
+      "default": "A soft, warm seat helps muscles relax—essential for letting go. As they grow, the ring transitions seamlessly to the family toilet for the next stage."
+    },
+    {
+      "type": "text",
+      "id": "copy_762",
+      "label": "Good Advice",
+      "default": "Good Advice"
+    },
+    {
+      "type": "textarea",
+      "id": "copy_763",
+      "label": "Practical tips, pediatric insights, and pla",
+      "default": "Practical tips, pediatric insights, and play-based guides to support you and your child through every major milestone."
+    },
+    {
+      "type": "text",
+      "id": "copy_778",
+      "label": "Explore the Blog",
+      "default": "Explore the Blog"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Parenting blog"
+    }
+  ]
+}
+{% endschema %}
