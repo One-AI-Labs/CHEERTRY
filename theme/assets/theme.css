@@ -182,6 +182,6 @@ body:has(dialog[open]) { overflow: hidden }
   #hero .hero-canvas-m { min-height:0 }
 }
 
-/* Trust bar: the Figma export repeats two badges; show the three distinct ones evenly. */
-#hero .hero-trustbar [data-layer="1:191"],
-#hero .hero-trustbar [data-layer="1:196"] { display:none }
+/* Trust bar: sits at the bottom of the first screen, exactly as in Figma (5 badges, space-between). */
+#hero .hero-trustbar { position:absolute }
+#hero .hero-trustbar .figma-copy { white-space:nowrap }
