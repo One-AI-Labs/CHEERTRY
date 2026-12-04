@@ -185,3 +185,29 @@ body:has(dialog[open]) { overflow: hidden }
 /* Trust bar: sits at the bottom of the first screen, exactly as in Figma (5 badges, space-between). */
 #hero .hero-trustbar { position:absolute }
 #hero .hero-trustbar .figma-copy { white-space:nowrap }
+
+/* Hero nav: docks to the top of the viewport while scrolling, back into the photo at the top. */
+.hero-nav.is-nav-floating {
+  --unit:calc(100vw / 1920);
+  position:fixed !important;
+  left:50% !important;
+  top:14px !important;
+  width:calc(var(--unit) * 1440) !important;
+  height:calc(var(--unit) * 60) !important;
+  transform:translateX(-50%);
+  z-index:80;
+  box-shadow:0 12px 32px rgb(58 44 30 / .16), 0 2px 6px rgb(58 44 30 / .08);
+}
+/* Once docked the pill sits outside .artwork, so its artboard rules must be re-applied. */
+.hero-nav.is-nav-floating .layer { position:absolute; display:block; margin:0; transform-origin:0 0 }
+.hero-nav.is-nav-floating .figma-copy { display:flex; flex-direction:column; white-space:pre-wrap; overflow-wrap:normal; user-select:text }
+.hero-nav.is-nav-floating .figma-copy > span { width:100%; pointer-events:auto }
+.hero-nav.is-nav-floating svg { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; overflow:visible }
+.hero-nav.is-nav-floating .action,
+.hero-nav.is-nav-floating button { background:transparent; min-height:0; padding:0; color:inherit; text-decoration:none; border:0 }
+.hero-nav.is-nav-floating .action:hover,
+.hero-nav.is-nav-floating button:hover { transform:none; filter:brightness(.96) }
+.hero-nav.is-nav-floating a.figma-copy:hover { text-decoration:underline }
+@media (max-width:699px) {
+  .hero-nav.is-nav-floating { display:none }
+}

@@ -209,3 +209,72 @@ document.addEventListener('submit', (event) => {
     form.querySelector('.signup-feedback').textContent = 'Preview. Registration is available on the Shopify store.';
   }
 });
+
+// Hero nav: dock the pill to the top of the viewport once it would scroll past it.
+(() => {
+  const nav = document.querySelector('#hero .hero-nav');
+  if (!nav) return;
+  const parent = nav.parentElement;
+  const anchor = nav.nextSibling;
+  // Docked, the pill sits just before <main> so keyboard order stays header-first.
+  const host = document.querySelector('main') || document.body.firstElementChild;
+  const desktop = window.matchMedia('(min-width: 700px)');
+  let floating = false;
+  let threshold = Infinity;
+
+  const measure = () => {
+    if (floating) return;
+    const rect = nav.getBoundingClientRect();
+    threshold = rect.height ? rect.top + window.scrollY - 14 : Infinity;
+  };
+
+  const syncUnit = () => {
+    nav.style.setProperty('--unit', `${document.documentElement.clientWidth / 1920}px`);
+  };
+
+  const dock = () => {
+    if (!floating) return;
+    floating = false;
+    nav.classList.remove('is-nav-floating');
+    nav.style.removeProperty('--unit');
+    parent.insertBefore(nav, anchor);
+    measure();
+  };
+
+  const lift = () => {
+    if (floating) return;
+    floating = true;
+    syncUnit();
+    document.body.insertBefore(nav, host);
+    nav.classList.add('is-nav-floating');
+  };
+
+  const update = () => {
+    if (!desktop.matches) return dock();
+    if (floating) {
+      if (window.scrollY < threshold) dock();
+    } else if (window.scrollY > threshold) {
+      lift();
+    }
+  };
+
+  // update() reads no layout while the state is unchanged, so it can run on every scroll event.
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', () => {
+    dock();
+    measure();
+    update();
+  });
+  window.addEventListener('load', () => {
+    measure();
+    update();
+  });
+  desktop.addEventListener('change', () => {
+    dock();
+    measure();
+    update();
+  });
+
+  measure();
+  update();
+})();
