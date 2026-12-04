@@ -30,14 +30,35 @@ function moveGuideStage(dialog, offset, animate = false) {
   if (panel) selectGuideStage(dialog, Number(panel.dataset.guidePanel) + offset, false, animate ? offset : 0);
 }
 
-function showWhyDetails(approach, expanded) {
+function showWhyDetails(approach, expanded, index = 0) {
   const overview = approach.querySelector('#why-desktop-overview');
   const details = approach.querySelector('#why-desktop-expanded');
+  const cards = [...overview.querySelectorAll('.scroll-content > button')];
+  const track = details.querySelector('.scroll-content');
+  const panel = track.querySelector('[data-layer="1:713"]');
+  const close = panel.querySelector('[data-why-view]');
+  if (!expanded) index = Number(details.dataset.selected || 0);
   overview.hidden = expanded;
   details.hidden = !expanded;
-  if (expanded) details.querySelector('.scroll-strip').scrollLeft = 0;
-  const activeView = expanded ? details : overview;
-  activeView.querySelector('[data-why-view]').focus({ preventScroll: true });
+  if (!expanded) {
+    cards[index].focus({preventScroll:true});
+    return;
+  }
+  details.dataset.selected = index;
+  const source = approach.querySelector('#why-' + (index + 1));
+  const copy = [...source.querySelectorAll('.art-mobile .figma-copy > span')];
+  const fields = [...panel.querySelectorAll('.figma-copy > span')];
+  if (!panel.originalCopy) panel.originalCopy = fields.map(el => el.textContent);
+  fields.forEach((el,i) => { el.textContent = index && copy[i] ? copy[i].textContent : panel.originalCopy[i]; });
+  panel.querySelector('img').src = cards[index].querySelector('img').src;
+  track.replaceChildren(...cards.map((card,i) => {
+    if (i === index) return panel;
+    const tile = card.cloneNode(true);
+    tile.style.left = '0';
+    return tile;
+  }));
+  track.parentElement.scrollLeft = panel.offsetLeft;
+  close.focus({preventScroll:true});
 }
 
 document.addEventListener('pointerdown', (event) => {
@@ -118,6 +139,11 @@ document.addEventListener('click', (event) => {
 
   if (trigger.hasAttribute('data-close')) {
     dialog?.close();
+    return;
+  }
+  const whyDesktop = trigger.closest('#why-desktop-overview, #why-desktop-expanded');
+  if (whyDesktop && /^why-[2-6]$/.test(trigger.dataset.open || '')) {
+    showWhyDetails(trigger.closest('#approach'), true, Number(trigger.dataset.open.slice(4)) - 1);
     return;
   }
   if (trigger.dataset.whyView) {
@@ -293,7 +319,7 @@ document.addEventListener('submit', (event) => {
   const owners = [];
   const taken = new Set();
   for (const item of items) {
-    const href = item.getAttribute('href') || '';
+    const href = item.dataset.spy || item.getAttribute('href') || '';
     if (!href.startsWith('#') || href.length < 2 || taken.has(href)) continue;
     const section = document.querySelector(href);
     if (!section) continue;
@@ -308,11 +334,15 @@ document.addEventListener('submit', (event) => {
   nav.appendChild(marker);
 
   let active = null;
+  let hovered = null;
+  let selected = null;
 
   const place = () => {
-    if (!active) return;
+    const target = hovered || active;
+    marker.classList.toggle('is-off', !target);
+    if (!target) return;
     const base = nav.getBoundingClientRect();
-    const rect = active.getBoundingClientRect();
+    const rect = target.getBoundingClientRect();
     if (!base.width || !rect.width) return;
     marker.style.left = `${rect.left - base.left}px`;
     marker.style.width = `${rect.width}px`;
@@ -326,12 +356,7 @@ document.addEventListener('submit', (event) => {
       if (el === item) el.setAttribute('aria-current', 'true');
       else el.removeAttribute('aria-current');
     }
-    if (item) {
-      place();
-      marker.classList.remove('is-off');
-    } else {
-      marker.classList.add('is-off');
-    }
+    place();
   };
 
   // Whichever anchor owns the largest slice of the viewport wins; if none is really
@@ -348,30 +373,105 @@ document.addEventListener('submit', (event) => {
         bestArea = area;
       }
     }
-    setActive(bestArea > height * 0.15 ? best : null);
+    setActive(selected || (bestArea > height * 0.15 ? best : null));
     place();
   };
 
-  // Smooth scrolling can swallow the scroll event on some engines, so re-check after a jump.
-  const resync = () => {
-    setTimeout(sync, 120);
-    setTimeout(sync, 400);
-    setTimeout(sync, 900);
-  };
-
-  for (const { item } of owners) {
+  for (const item of items) {
+    item.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'touch') return;
+      hovered = item;
+      place();
+    });
+    item.addEventListener('pointerleave', () => {
+      if (hovered === item) hovered = null;
+      place();
+    });
     item.addEventListener('click', () => {
+      selected = item;
       setActive(item);
-      resync();
     });
   }
-  for (const item of items) item.addEventListener('click', resync);
-
-  window.addEventListener('hashchange', resync);
   window.addEventListener('scroll', sync, { passive: true });
   window.addEventListener('resize', sync);
   window.addEventListener('load', sync);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
 
+  sync();
+})();
+
+// Keep the exported card artwork intact and add native button hit areas.
+(() => {
+  const section = document.querySelector('#advice');
+  if (!section) return;
+  const create = (id, i) => {
+    const card = section.querySelector('[data-layer="1:' + id + '"]');
+    const photo = card?.querySelectorAll('img');
+    if (!photo?.length) return;
+    const label = card.innerText.trim().replace(/\s+/g, ' ') || 'Advice card ' + (i + 1);
+    const hit = document.createElement('button');
+    hit.type = 'button';
+    hit.className = 'advice-enlarge';
+    card.classList.add('advice-photo');
+    card.append(hit);
+    // A click pins or releases the same enlargement the hover shows; no dialog.
+    const sync = () => {
+      const on = card.classList.contains('is-enlarged');
+      hit.setAttribute('aria-pressed', String(on));
+      hit.setAttribute('aria-label', (on ? 'Restore ' : 'Enlarge ') + label);
+    };
+    sync();
+    hit.addEventListener('click', () => {
+      card.classList.toggle('is-enlarged');
+      sync();
+    });
+  };
+  [766, 770, 774, 772, 768].forEach(create);
+  [1323, 1329, 1335].forEach(create);
+})();
+
+if (window.Choices) document.querySelectorAll('#club select[data-date-part]').forEach(select => {
+  const box = select.style;
+  const picker = new Choices(select, {searchEnabled:false, shouldSort:false, allowHTML:false, itemSelectText:'', position:'auto'});
+  const outer = picker.containerOuter.element;
+  Object.assign(outer.style, {left:box.left,top:box.top,width:box.width,height:box.height});
+  outer.setAttribute('aria-label',select.getAttribute('aria-label'));
+  select.addEventListener('showDropdown', () => {
+    const r = outer.getBoundingClientRect();
+    const menu = picker.dropdown.element;
+    const up = innerHeight-r.bottom < Math.min(215,r.top);
+    Object.assign(menu.style,{position:'absolute',left:'0',width:'100%',top:up?'auto':'calc(100% + 4px)',bottom:up?'calc(100% + 4px)':'auto'});
+  });
+  window.addEventListener('resize',()=>picker.hideDropdown(true));
+});
+
+// Hero trust bar: duplicate the five badges one bar width to the right so the
+// leftward marquee can loop without a seam. The animation only starts once the
+// copies exist, so originals and copies stay perfectly in phase.
+(() => {
+  const bar = document.querySelector('#hero .hero-trustbar');
+  if (!bar) return;
+  const badges = [...bar.children].filter((el) => el.classList.contains('layer'));
+  if (!badges.length) return;
+  const cycle = 1860;
+  for (const badge of badges) {
+    const style = badge.getAttribute('style') || '';
+    const match = /left:\s*calc\(var\(--unit\)\s*\*\s*([\d.]+)\)/.exec(style);
+    if (!match) continue;
+    const copy = badge.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    copy.style.left = `calc(var(--unit) * ${Number(match[1]) + cycle})`;
+    bar.appendChild(copy);
+  }
+  bar.classList.add('is-marquee');
+})();
+
+// Keep the hamburger's expanded state in sync with its menu.
+(() => {
+  const menu = document.getElementById('mobile-navigation');
+  const trigger = document.querySelector('[data-open="mobile-navigation"]');
+  if (!menu || !trigger) return;
+  const sync = () => trigger.setAttribute('aria-expanded', String(menu.open));
+  menu.addEventListener('toggle', sync);
   sync();
 })();

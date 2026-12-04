@@ -148,6 +148,68 @@ body:has(dialog[open]) { overflow: hidden }
 .preview-dialog nav a,.preview-dialog > a { display:block; padding:10px 0 }
 .preview-dialog blockquote { border-left:3px solid var(--tan); margin-block:1rem; padding-left:1rem }
 .preview-dialog cite { margin-top:.4rem }
+
+/* Mobile hamburger menu: white rounded card with an X close icon. */
+/* Icon-only buttons on the mobile bar: a thin round ring replaces the large
+   brown square the global focus style would draw around a 32px glyph. */
+#hero .hero-nav-m :is(a,button):focus-visible { outline:2px solid rgb(255 255 255 / .92); outline-offset:3px; border-radius:999px }
+#hero .hero-nav-m.is-nav-floating :is(a,button):focus-visible { outline-color:#5a4530 }
+/* Mobile menu, styled after the iOS pull-down menu (UIMenu): a frosted, softly
+   floating card in the top-right corner with grouped rows, icon tiles and a
+   short spring. It is a modal dialog, so the page behind is dimmed and blurred. */
+#mobile-navigation {
+  position:fixed;
+  inset:auto;
+  top:calc(100vw * 92 / 402 + 8px);
+  right:10px;
+  margin:0;
+  width:max-content;
+  max-width:min(320px, calc(100vw - 20px));
+  max-height:none;
+  padding:6px;
+  border-radius:26px;
+  background:rgb(252 248 241 / .74);
+  -webkit-backdrop-filter:blur(30px) saturate(170%);
+  backdrop-filter:blur(30px) saturate(170%);
+  box-shadow:0 0 0 .5px rgb(74 54 38 / .14), 0 24px 60px rgb(46 32 20 / .24);
+  color:#1d1b18;
+  transform-origin:top right;
+  animation:none;
+  transition:opacity .16s ease, transform .26s cubic-bezier(.2,1.1,.35,1), overlay .26s allow-discrete, display .26s allow-discrete;
+}
+#mobile-navigation:not([open]) { opacity:0; transform:scale(.55) translateY(-10px) }
+@starting-style { #mobile-navigation[open] { opacity:0; transform:scale(.55) translateY(-10px) } }
+#mobile-navigation::backdrop {
+  background:rgb(28 22 17 / .28);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  opacity:1;
+  transition:opacity .26s ease, overlay .26s allow-discrete, display .26s allow-discrete;
+}
+#mobile-navigation:not([open])::backdrop { opacity:0 }
+@starting-style { #mobile-navigation[open]::backdrop { opacity:0 } }
+.ios-menu { display:flex; flex-direction:column; gap:6px }
+.ios-menu-group { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px }
+.ios-menu a {
+  display:flex; align-items:center; gap:12px;
+  min-height:50px; padding:8px 10px 8px 8px;
+  border-radius:18px;
+  font:500 17px/1.2 Lexend, system-ui, sans-serif;
+  white-space:nowrap;
+  color:inherit; text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.ios-menu-icon {
+  flex:none; display:grid; place-items:center;
+  width:32px; height:32px; border-radius:8px;
+  background:rgb(210 177 151 / .3);
+  color:#7b5a3d;
+}
+.ios-menu-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
+.ios-menu a:is(:hover,:active,:focus-visible) { background:rgb(122 90 60 / .1); outline:none }
+@media (prefers-reduced-motion:reduce) {
+  #mobile-navigation, #mobile-navigation::backdrop { transition:none }
+}
 @media (max-width:699px) {
   .art-desktop { display:none }
   .art-mobile { display:block }
@@ -174,16 +236,16 @@ body:has(dialog[open]) { overflow: hidden }
 #hero .hero-canvas-m {
   aspect-ratio:auto;
   height:100vh;
-  height:100svh;
-  min-height:520px;
+  height:100dvh;
+  min-height:0;
 }
 #hero .hero-frame { height:100% }
 @media (max-width:699px) {
   #hero .hero-canvas-m { min-height:0 }
 }
 
-/* Trust bar: sits at the bottom of the first screen, exactly as in Figma (5 badges, space-between). */
-#hero .hero-trustbar { position:absolute }
+/* Trust bar: sits below the first screen, exactly as in Figma (5 badges). */
+#hero .hero-trustbar { position:absolute; overflow:hidden }
 #hero .hero-trustbar .figma-copy { white-space:nowrap }
 
 /* Hero nav: docks to the top of the viewport while scrolling, back into the photo at the top. */
@@ -216,7 +278,9 @@ body:has(dialog[open]) { overflow: hidden }
 .hero-nav-m.is-nav-floating svg rect,
 .hero-nav-m.is-nav-floating svg circle { fill:#5a4530 }
 
-/* Once docked the pill sits outside .artwork, so its artboard rules must be re-applied. */
+/* Once docked the pill sits outside .artwork, so its artboard rules must be re-applied
+   (the mobile one too, otherwise the browser draws its native button frame on the
+   sign-in and menu icons). */
 .hero-nav.is-nav-floating .layer,
 .hero-nav-m.is-nav-floating .layer { position:absolute; display:block; margin:0; transform-origin:0 0 }
 .hero-nav.is-nav-floating .figma-copy { display:flex; flex-direction:column; white-space:pre-wrap; overflow-wrap:normal; user-select:text }
@@ -224,17 +288,20 @@ body:has(dialog[open]) { overflow: hidden }
 .hero-nav.is-nav-floating svg,
 .hero-nav-m.is-nav-floating svg { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; overflow:visible }
 .hero-nav.is-nav-floating .action,
-.hero-nav.is-nav-floating button { background:transparent; min-height:0; padding:0; color:inherit; text-decoration:none; border:0 }
+.hero-nav.is-nav-floating button,
+.hero-nav-m.is-nav-floating .action,
+.hero-nav-m.is-nav-floating button { background:transparent; min-height:0; padding:0; color:inherit; text-decoration:none; border:0 }
 .hero-nav.is-nav-floating .action:hover,
-.hero-nav.is-nav-floating button:hover { transform:none; filter:brightness(.96) }
-.hero-nav.is-nav-floating a.figma-copy:hover { text-decoration:underline }
+.hero-nav.is-nav-floating button:hover,
+.hero-nav-m.is-nav-floating .action:hover,
+.hero-nav-m.is-nav-floating button:hover { transform:none; filter:brightness(.96) }
 
 /* Nav underline: the Figma layer only sits under "shop", so it is replaced by one that follows clicks. */
 .hero-nav [data-layer="1:168"] { display:none !important }
 .hero-nav .nav-underline {
   position:absolute;
-  top:calc(var(--unit) * 53);
-  height:max(1px, calc(var(--unit) * 1.4));
+  top:calc(var(--unit) * 52.2);
+  height:max(2px, calc(var(--unit) * 3));
   border-radius:999px;
   background:#000;
   pointer-events:none;
@@ -242,9 +309,155 @@ body:has(dialog[open]) { overflow: hidden }
 }
 .hero-nav a.figma-copy:hover { text-decoration:none; opacity:.72 }
 /* Keep section headings clear of the docked bar. */
-#kit, #approach, #club, #reviews { scroll-margin-top:90px }
+#kit, #guide, #approach, #advice, #club, #reviews { scroll-margin-top:90px }
 @media (max-width:699px) {
-  #kit, #approach, #club, #reviews { scroll-margin-top:110px }
+  #kit, #guide, #approach, #advice, #club, #reviews { scroll-margin-top:110px }
 }
 .hero-nav .nav-underline.is-off { opacity:0 }
 .hero-nav .nav-underline { opacity:1 }
+
+/* Guide phase buttons share the translucent fill from the design export. */
+.artwork button[data-guide-open] {
+  cursor:pointer;
+  transition:transform 160ms ease, box-shadow 160ms ease;
+}
+.artwork [data-guide-open] > .layer:last-child { transition:translate 160ms ease }
+@media (hover:hover) and (pointer:fine) {
+  .artwork button[data-guide-open]:hover {
+    transform:translateY(-2px);
+    box-shadow:inset 0 0 0 1px rgb(255 255 255 / .55), 0 4px 12px rgb(75 52 34 / .12);
+  }
+  .artwork [data-guide-open]:hover > .layer:last-child { translate:2px 0 }
+}
+.artwork button[data-guide-open]:active { transform:scale(.985) }
+@media (prefers-reduced-motion:reduce) {
+  .artwork button[data-guide-open], .artwork button[data-guide-open]:is(:hover,:active),
+  .artwork [data-guide-open] > .layer:last-child { transition:none; transform:none; translate:none }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  [data-guide-open] > .layer:last-child > .layer-fill { transition:background-color 160ms ease }
+}
+@media (hover:hover) and (pointer:fine) {
+  [data-guide-open]:hover > .layer:last-child > .layer-fill { background-color:#ffc926 !important }
+}
+[data-guide-open]:is(:focus-visible,:active) > .layer:last-child > .layer-fill { background-color:#ffc926 !important }
+
+.advice-photo { transition:translate .3s ease, scale .3s ease, filter .3s ease }
+.advice-photo img { transition:scale .45s ease }
+.artwork .advice-enlarge { position:absolute; inset:0; width:100%; height:100%; border-radius:inherit; cursor:zoom-in }
+.artwork .advice-enlarge:focus-visible { outline:2px solid #fff; outline-offset:-8px }
+/* Hover enlarges the card a little; a click pins the same enlargement until the
+   next click. Keyboard users toggle with Enter/Space, so focus itself stays neutral. */
+@media (hover:hover) and (pointer:fine) {
+  .advice-photo:not(.is-enlarged):hover {
+    translate:0 calc(var(--unit) * -18);
+    scale:1.04;
+    z-index:3;
+    filter:drop-shadow(0 calc(var(--unit) * 20) calc(var(--unit) * 26) rgb(58 44 30 / .3)) !important;
+  }
+  .advice-photo:not(.is-enlarged):hover img { scale:1.07 }
+}
+.advice-photo.is-enlarged {
+  translate:0 calc(var(--unit) * -18);
+  scale:1.04;
+  z-index:3;
+  filter:drop-shadow(0 calc(var(--unit) * 20) calc(var(--unit) * 26) rgb(58 44 30 / .3)) !important;
+}
+.advice-photo.is-enlarged img { scale:1.07 }
+.advice-photo.is-enlarged .advice-enlarge { cursor:zoom-out }
+@media (prefers-reduced-motion:reduce) {
+  .advice-photo, .advice-photo img { transition:none }
+}
+
+/* Why Cheertry "+" mark: the Figma ring is white at 20% and vanishes over bright
+   photos, so it gets a soft dark backing and the cross gets its own shadow. */
+.artwork .why-mark { background:rgb(58 44 30 / .24) }
+.artwork .why-mark svg path { filter:drop-shadow(0 1px 2px rgb(0 0 0 / .6)) }
+
+/* Figma 1:787 and its mobile counterpart. */
+#club .artwork { --club-type:28; --club-weight:400; --club-inset:30 }
+#club .art-mobile { --club-type:12; --club-weight:600; --club-inset:20 }
+#club :is(select[data-date-part], input[type=email]) {
+  appearance:none; border:0; background:white; color:#514135;
+  padding:0 calc(var(--unit) * var(--club-inset));
+  font:var(--club-weight) calc(var(--unit) * var(--club-type))/1.3 Lexend, sans-serif;
+  transition:opacity .16s ease;
+}
+#club select[data-date-part] { cursor:pointer }
+#club select:has(option[value=""]:checked), #club input[type=email]::placeholder {
+  color:rgb(210 177 151 / .5);
+}
+#club :is(select[data-date-part],input[type=email]):focus-visible {
+  opacity:1 !important; outline:2px solid #72532e; outline-offset:2px;
+}
+#club select:has(option:checked:not([value=""])), #club input[type=email]:not(:placeholder-shown) { opacity:1 !important }
+@supports (appearance:base-select) {
+  @media (hover:hover) and (pointer:fine) {
+    .artwork select[data-date-part], select[data-date-part]::picker(select) { appearance:base-select }
+    select[data-date-part]::picker-icon { display:none }
+    select[data-date-part]::picker(select) {
+      margin-block:4px; max-height:min(16rem,45vh); overflow:auto;
+      padding:4px; border:1px solid #ac917b; border-radius:14px; background:#fffaf3;
+      color:#514135; font:400 16px/1.4 Lexend,system-ui,sans-serif; box-shadow:0 6px 18px #39291924;
+    }
+    select[data-date-part] option { padding:6px 12px; border-radius:9px }
+    select[data-date-part] option:is(:hover,:focus-visible,:checked) { background:#f3e4d5; color:#392919 }
+    @media (prefers-reduced-motion:no-preference) {
+      select[data-date-part]:open::picker(select) { animation:date-menu-in .14s ease-out }
+      @keyframes date-menu-in { from { opacity:0; translate:0 -3px } }
+    }
+  }
+}
+@media (prefers-reduced-motion:reduce) { .artwork select[data-date-part] { transition:none } }
+
+#why-desktop-expanded .scroll-content { display:flex; gap:calc(var(--unit) * 30) }
+#why-desktop-expanded .scroll-content > .layer { position:relative; left:auto !important; flex:none }
+
+/* Trust bar: the five badges drift left forever. theme.js adds a duplicate set exactly
+   one bar width (1860u) to the right, so the loop has no visible seam. */
+@media (prefers-reduced-motion:no-preference) {
+  #hero .hero-trustbar.is-marquee > .layer {
+    animation:trust-marquee 40s linear infinite;
+    will-change:translate;
+  }
+  #hero .hero-trustbar.is-marquee:is(:hover,:focus-within) > .layer { animation-play-state:paused }
+  @keyframes trust-marquee {
+    from { translate:0 }
+    to { translate:calc(var(--unit) * -1860) }
+  }
+}
+
+/* Figma 1:144 uses the 40-unit photo mask from child 1:145. */
+#hero .hero-photo-wrap { border-radius:calc(var(--unit) * 40); overflow:hidden }
+#hero .hero-photo > [data-layer="1:148"] { border-radius:inherit }
+
+#club .choices { position:absolute; cursor:pointer; font:var(--club-weight) calc(var(--unit) * var(--club-type))/1.3 Lexend,sans-serif; color:#514135 }
+#club .choices select { display:none }
+#club .choices__inner { height:100%; border-radius:999px; background:rgb(255 255 255 / .5); display:flex; align-items:center; padding-inline:calc(var(--unit) * var(--club-inset)) }
+#club .choices__inner .choices__placeholder { color:#ae8c72 }
+#club .choices:focus-visible { outline:2px solid #72532e; outline-offset:2px; border-radius:999px }
+#club .choices.is-open { z-index:5 }
+#club .choices__list--dropdown { display:none; z-index:10; border-radius:18px; border:1px solid #dbc4b0; background:#fffaf4; box-shadow:0 8px 24px #38261526; padding:5px; overflow:hidden; font:400 16px/1.4 Lexend,sans-serif }
+#club .choices__list--dropdown.is-active { display:block }
+#club .choices__list--dropdown > .choices__list { overflow-y:auto; max-height:min(208px,38dvh); overscroll-behavior:contain }
+#club .choices__item--choice { padding:8px 12px; border-radius:12px }
+#club .choices__item--choice:is(.is-highlighted,.is-selected) { background:#efdfd0 }
+
+/* Figma 1:148 fades the warm overlay at 38.75% and the blur at 63%.
+   The gradient/blur belong to the photo layer only (directly above the photo image),
+   so they can never rise over the nav pill, the headline or the CTA. */
+#hero .hero-photo,
+#hero .hero-photo-m { isolation:isolate; z-index:0 }
+.hero-photo::before,.hero-photo::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none }
+.hero-photo::before {
+  -webkit-backdrop-filter:blur(calc(var(--unit) * 50)); backdrop-filter:blur(calc(var(--unit) * 50));
+  mask-image:linear-gradient(to right,#000,transparent 63%);
+}
+.hero-photo::after { background:linear-gradient(to right,#d2b197,transparent 38.75%) }
+#hero .hero-copy,
+#hero .hero-nav,
+#hero .hero-nav-m,
+#hero .hero-frame > .layer:not(.hero-photo-wrap):not(.hero-photo-m) { z-index:2 }
+#hero .hero-nav.is-nav-floating,
+#hero .hero-nav-m.is-nav-floating { z-index:80 }
