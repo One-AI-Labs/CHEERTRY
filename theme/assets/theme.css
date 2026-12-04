@@ -198,16 +198,33 @@ body:has(dialog[open]) { overflow: hidden }
   z-index:80;
   box-shadow:0 12px 32px rgb(58 44 30 / .16), 0 2px 6px rgb(58 44 30 / .08);
 }
+/* Mobile header is transparent over the photo, so the docked bar needs its own surface. */
+.hero-nav-m.is-nav-floating {
+  --unit:calc(100vw / 402);
+  position:fixed !important;
+  left:0 !important;
+  top:0 !important;
+  width:100% !important;
+  height:calc(var(--unit) * 92) !important;
+  border-radius:0 0 calc(var(--unit) * 34) calc(var(--unit) * 34) !important;
+  z-index:80;
+  background:#fff8ed;
+  box-shadow:0 10px 26px rgb(58 44 30 / .14);
+}
+/* The mobile header artwork is white-on-photo; on the cream bar it must turn brand brown. */
+.hero-nav-m.is-nav-floating svg path,
+.hero-nav-m.is-nav-floating svg rect,
+.hero-nav-m.is-nav-floating svg circle { fill:#5a4530 }
+
 /* Once docked the pill sits outside .artwork, so its artboard rules must be re-applied. */
-.hero-nav.is-nav-floating .layer { position:absolute; display:block; margin:0; transform-origin:0 0 }
+.hero-nav.is-nav-floating .layer,
+.hero-nav-m.is-nav-floating .layer { position:absolute; display:block; margin:0; transform-origin:0 0 }
 .hero-nav.is-nav-floating .figma-copy { display:flex; flex-direction:column; white-space:pre-wrap; overflow-wrap:normal; user-select:text }
 .hero-nav.is-nav-floating .figma-copy > span { width:100%; pointer-events:auto }
-.hero-nav.is-nav-floating svg { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; overflow:visible }
+.hero-nav.is-nav-floating svg,
+.hero-nav-m.is-nav-floating svg { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; overflow:visible }
 .hero-nav.is-nav-floating .action,
 .hero-nav.is-nav-floating button { background:transparent; min-height:0; padding:0; color:inherit; text-decoration:none; border:0 }
 .hero-nav.is-nav-floating .action:hover,
 .hero-nav.is-nav-floating button:hover { transform:none; filter:brightness(.96) }
 .hero-nav.is-nav-floating a.figma-copy:hover { text-decoration:underline }
-@media (max-width:699px) {
-  .hero-nav.is-nav-floating { display:none }
-}
