@@ -280,7 +280,8 @@ document.addEventListener('submit', (event) => {
   setup(document.querySelector('#hero .hero-nav-m'), 402, '(max-width:699px)', 0);
 })();
 
-// Hero nav: the underline follows the top-level item that was clicked.
+// Hero nav: the underline tracks the section currently in view, and disappears
+// when the visible part of the page is not one of the nav anchors.
 (() => {
   const nav = document.querySelector('#hero .hero-nav');
   const list = nav && nav.querySelector('[data-layer="1:165"]');
@@ -288,14 +289,28 @@ document.addEventListener('submit', (event) => {
   const items = [...list.children].filter((el) => el.tagName === 'A');
   if (!items.length) return;
 
+  // One owner per anchor; extra links that share a hash (e.g. the CTA) never own it.
+  const owners = [];
+  const taken = new Set();
+  for (const item of items) {
+    const href = item.getAttribute('href') || '';
+    if (!href.startsWith('#') || href.length < 2 || taken.has(href)) continue;
+    const section = document.querySelector(href);
+    if (!section) continue;
+    taken.add(href);
+    owners.push({ item, section });
+  }
+  if (!owners.length) return;
+
   const marker = document.createElement('span');
-  marker.className = 'nav-underline';
+  marker.className = 'nav-underline is-off';
   marker.setAttribute('aria-hidden', 'true');
   nav.appendChild(marker);
 
-  let active = items[0];
+  let active = null;
 
   const place = () => {
+    if (!active) return;
     const base = nav.getBoundingClientRect();
     const rect = active.getBoundingClientRect();
     if (!base.width || !rect.width) return;
@@ -303,21 +318,60 @@ document.addEventListener('submit', (event) => {
     marker.style.width = `${rect.width}px`;
   };
 
-  const activate = (item) => {
+  const setActive = (item) => {
+    if (item === active) return;
     active = item;
     for (const el of items) {
       el.classList.toggle('is-nav-active', el === item);
       if (el === item) el.setAttribute('aria-current', 'true');
       else el.removeAttribute('aria-current');
     }
+    if (item) {
+      place();
+      marker.classList.remove('is-off');
+    } else {
+      marker.classList.add('is-off');
+    }
+  };
+
+  // Whichever anchor owns the largest slice of the viewport wins; if none is really
+  // on screen the underline is dropped instead of staying on a stale item.
+  const sync = () => {
+    const height = window.innerHeight;
+    let best = null;
+    let bestArea = 0;
+    for (const { item, section } of owners) {
+      const rect = section.getBoundingClientRect();
+      const area = Math.min(rect.bottom, height) - Math.max(rect.top, 0);
+      if (area > bestArea) {
+        best = item;
+        bestArea = area;
+      }
+    }
+    setActive(bestArea > height * 0.15 ? best : null);
     place();
   };
 
-  for (const item of items) item.addEventListener('click', () => activate(item));
+  // Smooth scrolling can swallow the scroll event on some engines, so re-check after a jump.
+  const resync = () => {
+    setTimeout(sync, 120);
+    setTimeout(sync, 400);
+    setTimeout(sync, 900);
+  };
 
-  // Deep links (/#approach) start on the matching item.
-  activate(items.find((el) => location.hash && el.getAttribute('href') === location.hash) || items[0]);
-  window.addEventListener('load', place);
-  window.addEventListener('resize', place);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  for (const { item } of owners) {
+    item.addEventListener('click', () => {
+      setActive(item);
+      resync();
+    });
+  }
+  for (const item of items) item.addEventListener('click', resync);
+
+  window.addEventListener('hashchange', resync);
+  window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  window.addEventListener('load', sync);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
+
+  sync();
 })();

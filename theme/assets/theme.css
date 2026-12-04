@@ -230,7 +230,7 @@ body:has(dialog[open]) { overflow: hidden }
 .hero-nav.is-nav-floating a.figma-copy:hover { text-decoration:underline }
 
 /* Nav underline: the Figma layer only sits under "shop", so it is replaced by one that follows clicks. */
-.hero-nav [data-layer="1:168"] { display:none }
+.hero-nav [data-layer="1:168"] { display:none !important }
 .hero-nav .nav-underline {
   position:absolute;
   top:calc(var(--unit) * 53);
@@ -246,3 +246,5 @@ body:has(dialog[open]) { overflow: hidden }
 @media (max-width:699px) {
   #kit, #approach, #club, #reviews { scroll-margin-top:110px }
 }
+.hero-nav .nav-underline.is-off { opacity:0 }
+.hero-nav .nav-underline { opacity:1 }
