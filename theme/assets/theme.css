@@ -228,3 +228,21 @@ body:has(dialog[open]) { overflow: hidden }
 .hero-nav.is-nav-floating .action:hover,
 .hero-nav.is-nav-floating button:hover { transform:none; filter:brightness(.96) }
 .hero-nav.is-nav-floating a.figma-copy:hover { text-decoration:underline }
+
+/* Nav underline: the Figma layer only sits under "shop", so it is replaced by one that follows clicks. */
+.hero-nav [data-layer="1:168"] { display:none }
+.hero-nav .nav-underline {
+  position:absolute;
+  top:calc(var(--unit) * 53);
+  height:max(1px, calc(var(--unit) * 1.4));
+  border-radius:999px;
+  background:#000;
+  pointer-events:none;
+  transition:left .2s ease, width .2s ease;
+}
+.hero-nav a.figma-copy:hover { text-decoration:none; opacity:.72 }
+/* Keep section headings clear of the docked bar. */
+#kit, #approach, #club, #reviews { scroll-margin-top:90px }
+@media (max-width:699px) {
+  #kit, #approach, #club, #reviews { scroll-margin-top:110px }
+}

@@ -279,3 +279,45 @@ document.addEventListener('submit', (event) => {
   setup(document.querySelector('#hero .hero-nav'), 1920, '(min-width:700px)', 14);
   setup(document.querySelector('#hero .hero-nav-m'), 402, '(max-width:699px)', 0);
 })();
+
+// Hero nav: the underline follows the top-level item that was clicked.
+(() => {
+  const nav = document.querySelector('#hero .hero-nav');
+  const list = nav && nav.querySelector('[data-layer="1:165"]');
+  if (!list) return;
+  const items = [...list.children].filter((el) => el.tagName === 'A');
+  if (!items.length) return;
+
+  const marker = document.createElement('span');
+  marker.className = 'nav-underline';
+  marker.setAttribute('aria-hidden', 'true');
+  nav.appendChild(marker);
+
+  let active = items[0];
+
+  const place = () => {
+    const base = nav.getBoundingClientRect();
+    const rect = active.getBoundingClientRect();
+    if (!base.width || !rect.width) return;
+    marker.style.left = `${rect.left - base.left}px`;
+    marker.style.width = `${rect.width}px`;
+  };
+
+  const activate = (item) => {
+    active = item;
+    for (const el of items) {
+      el.classList.toggle('is-nav-active', el === item);
+      if (el === item) el.setAttribute('aria-current', 'true');
+      else el.removeAttribute('aria-current');
+    }
+    place();
+  };
+
+  for (const item of items) item.addEventListener('click', () => activate(item));
+
+  // Deep links (/#approach) start on the matching item.
+  activate(items.find((el) => location.hash && el.getAttribute('href') === location.hash) || items[0]);
+  window.addEventListener('load', place);
+  window.addEventListener('resize', place);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+})();
