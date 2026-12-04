@@ -167,3 +167,21 @@ body:has(dialog[open]) { overflow: hidden }
 @media (max-width:699px) {
   #account-preview { width:min(390px,94vw) }
 }
+
+/* Hero: the photo fills the first screen exactly like the reference artwork. */
+#hero { background:#fff }
+#hero .hero-canvas,
+#hero .hero-canvas-m {
+  aspect-ratio:auto;
+  height:100vh;
+  height:100svh;
+  min-height:520px;
+}
+#hero .hero-frame { height:100% }
+@media (max-width:699px) {
+  #hero .hero-canvas-m { min-height:0 }
+}
+
+/* Trust bar: the Figma export repeats two badges; show the three distinct ones evenly. */
+#hero .hero-trustbar [data-layer="1:191"],
+#hero .hero-trustbar [data-layer="1:196"] { display:none }
