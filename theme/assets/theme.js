@@ -8,6 +8,21 @@ function selectGuideStage(dialog, stage, open = false, direction = 0) {
   const panel = dialog.querySelector(`[data-guide-panel="${stage}"]`);
   if (!panel || (!panel.hidden && !open)) return;
 
+  const previous = dialog.querySelector('[data-guide-panel]:not([hidden])');
+  const animate = previous && previous !== panel && direction && !preferReducedMotion.matches;
+  dialog.querySelectorAll('.guide-exit').forEach(el => el.remove());
+  let outgoing;
+  if (animate) {
+    const frame = [...previous.querySelectorAll('.frame')].find(el => el.getClientRects().length);
+    if (frame) {
+      outgoing = document.createElement('div');
+      outgoing.className = 'guide-exit';
+      outgoing.inert = true;
+      for (const child of frame.children) {
+        if (child.matches('.layer:not(button)')) outgoing.append(child.cloneNode(true));
+      }
+    }
+  }
   for (const stagePanel of dialog.querySelectorAll('[data-guide-panel]')) {
     stagePanel.hidden = stagePanel !== panel;
   }
@@ -17,11 +32,18 @@ function selectGuideStage(dialog, stage, open = false, direction = 0) {
     const visibleTitle = [...panel.querySelectorAll('[data-guide-title]')].find((title) => title.getClientRects().length);
     visibleTitle?.focus({ preventScroll: true });
   }
-  if (direction && !preferReducedMotion.matches) {
-    panel.animate([{ opacity: 0.85, transform: `translateX(${direction * 14}px)` }, { opacity: 1, transform: 'none' }], {
-      duration: 190,
-      easing: 'ease-out',
-    });
+  if (animate) {
+    const frame = [...panel.querySelectorAll('.frame')].find(el => el.getClientRects().length);
+    if (!frame) return;
+    const timing = {duration:260, easing:'cubic-bezier(.2,.7,.3,1)'};
+    for (const child of frame.querySelectorAll(':scope > .layer:not(button)')) {
+      child.animate([{translate:direction * frame.clientWidth + 'px 0'}, {translate:'0 0'}], timing);
+    }
+    if (outgoing) {
+      frame.append(outgoing);
+      const motion = outgoing.animate([{translate:'0 0'}, {translate:-direction * frame.clientWidth + 'px 0'}], timing);
+      motion.onfinish = () => outgoing.remove();
+    }
   }
 }
 
@@ -64,11 +86,11 @@ function showWhyDetails(approach, expanded, index = 0) {
 document.addEventListener('pointerdown', (event) => {
   suppressGuideClick = false;
   const dialog = event.target.closest('#guide-popup[open]');
-  if (!dialog || event.pointerType !== 'mouse' || event.button !== 0) return;
-  if (!event.target.closest('[data-guide-panel]') || event.target.closest('.figma-copy, button, a')) return;
+  if (!dialog || event.button !== 0) return;
+  if (!event.target.closest('[data-guide-panel]') || event.target.closest('button, a')) return;
 
   // Keep the mouse gesture on the panel and prevent the browser from dragging its product images.
-  event.preventDefault();
+  if (event.pointerType === "mouse") event.preventDefault();
   dialog.setPointerCapture(event.pointerId);
   guideDrag = { dialog, id: event.pointerId, x: event.clientX, y: event.clientY };
   dialog.classList.add('is-guide-dragging');
@@ -159,7 +181,8 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (trigger.dataset.guideStep && dialog?.id === 'guide-popup') {
-    selectGuideStage(dialog, trigger.dataset.guideStep);
+    const current = Number(dialog.querySelector('[data-guide-panel]:not([hidden])').dataset.guidePanel);
+    selectGuideStage(dialog, trigger.dataset.guideStep, false, Math.sign(Number(trigger.dataset.guideStep) - current));
     return;
   }
   if (trigger.dataset.open) {
@@ -178,6 +201,10 @@ document.addEventListener('click', (event) => {
   if (trigger.dataset.slide) {
     const [prefix, layer, direction] = trigger.dataset.slide.split(':');
     const rail = trigger.closest('.artwork').querySelector(`[data-layer="${prefix}:${layer}"]`);
+    if (rail?.matches('[data-layer="1:1322"]')) {
+      rail.scrollBy({left: Number(direction) * rail.clientWidth, behavior: preferReducedMotion.matches ? 'instant' : 'smooth'});
+      return;
+    }
     const card = rail?.querySelector('.scroll-content > .layer');
     if (card) rail.scrollBy({ left: Number(direction) * (card.offsetWidth + 16), behavior: preferReducedMotion.matches ? 'instant' : 'smooth' });
     return;
@@ -186,7 +213,11 @@ document.addEventListener('click', (event) => {
     const [group, direction] = trigger.dataset.phase.split(':');
     const count = 6;
     const current = Number(dialog.id.split('-').at(-1));
-    const next = (current - 1 + Number(direction) + count) % count + 1;
+    const next = current + Number(direction);
+    if (next < 1 || next > count) return;
+    const rail = document.querySelector('[data-layer="1:1170"]');
+    const tile = rail?.querySelector('[data-open="why-' + next + '"]');
+    if (tile) rail.scrollLeft = tile.offsetLeft;
     dialog.close();
     document.getElementById(`${group}-${next}`)?.showModal();
     return;
@@ -213,7 +244,7 @@ document.addEventListener('keydown', (event) => {
   moveGuideStage(dialog, event.key === 'ArrowLeft' ? -1 : 1);
 });
 
-window.matchMedia('(min-width: 700px)').addEventListener('change', (event) => {
+window.matchMedia('(min-width: 960px)').addEventListener('change', (event) => {
   if (!event.matches) return;
   const why = document.querySelector('#why-1[open]');
   if (why) {
@@ -267,7 +298,7 @@ document.addEventListener('submit', (event) => {
     const lift = () => {
       if (floating) return;
       floating = true;
-      nav.style.setProperty('--unit', `${document.documentElement.clientWidth / base}px`);
+      nav.style.setProperty('--unit', `${Math.min(document.documentElement.clientWidth,1920) / base}px`);
       document.body.insertBefore(nav, host);
       nav.classList.add('is-nav-floating');
     };
@@ -302,8 +333,8 @@ document.addEventListener('submit', (event) => {
     update();
   };
 
-  setup(document.querySelector('#hero .hero-nav'), 1920, '(min-width:700px)', 14);
-  setup(document.querySelector('#hero .hero-nav-m'), 402, '(max-width:699px)', 0);
+  setup(document.querySelector('#hero .hero-nav'), 1920, '(min-width:960px)', 14);
+  setup(document.querySelector('#hero .hero-nav-m'), 402, '(max-width:959px)', 0);
 })();
 
 // Hero nav: the underline tracks the section currently in view, and disappears
@@ -383,15 +414,13 @@ document.addEventListener('submit', (event) => {
       hovered = item;
       place();
     });
-    item.addEventListener('pointerleave', () => {
-      if (hovered === item) hovered = null;
-      place();
-    });
+
     item.addEventListener('click', () => {
       selected = item;
       setActive(item);
     });
   }
+  list.addEventListener('pointerleave', () => { hovered = null; place(); });
   window.addEventListener('scroll', sync, { passive: true });
   window.addEventListener('resize', sync);
   window.addEventListener('load', sync);
@@ -400,141 +429,15 @@ document.addEventListener('submit', (event) => {
   sync();
 })();
 
-// Good Advice keeps the exported card artwork intact and adds native button hit
-// areas. Exactly one card is "active": on desktop it is the card under the
-// pointer (the middle card when the pointer is away), on touch devices the
-// middle card. A click pulls the active card out of the fan — straightened,
-// grown to one shared size and lifted — while every other card, the middle one
-// included, shrinks to one shared size. Clicking again puts it back.
-(() => {
-  // For each group: how far the middle card grows when pulled (scale, lift in
-  // artboard units), the shared size the other cards shrink to relative to the
-  // tallest of them (back), and whether a pulled card is kept on the artboard.
-  // The phone cards live in a clipping scroll strip, so they keep their place.
-  const groups = [
-    { holder: '[data-layer="1:765"]', ids: [766, 770, 774, 772, 768], center: 2, scale: 1.1, lift: 36, back: .88, clamp: true },
-    { holder: '[data-layer="1:1322"] .scroll-content', ids: [1323, 1329, 1335], center: 1, scale: 1, lift: 0, back: .88 },
-  ];
-  for (const group of groups) {
-    const holder = document.querySelector(group.holder);
-    if (!holder) continue;
-    holder.classList.add('advice-group');
-    const artboard = holder.closest('.artwork');
-    const cards = [];
-    let active;
-    let pulled;
+document.querySelectorAll('[data-article-url]').forEach(card => {
+  if (!card.dataset.articleUrl) return;
+  const link = document.createElement('a');
+  link.className = 'article-link';
+  link.href = card.dataset.articleUrl;
+  link.setAttribute('aria-label', card.innerText.trim() || 'Read article');
+  card.append(link);
+});
 
-    group.ids.forEach((id, i) => {
-      const card = holder.querySelector(':scope > [data-layer="1:' + id + '"]');
-      if (!card?.querySelector('img')) return;
-      card.classList.add('advice-photo');
-      cards[i] = card;
-      const hit = document.createElement('button');
-      hit.type = 'button';
-      hit.className = 'advice-enlarge';
-      card.append(hit);
-      hit.addEventListener('click', () => {
-        pulled = pulled === card ? null : card;
-        if (pulled) active = card;
-        render();
-      });
-    });
-
-    // Figma lays the cards out with a rotation matrix about the top-left corner.
-    // Scaling, straightening and moving them must be expressed against that, so
-    // the centre and size of every card are derived from the matrix (artboard units).
-    const measure = () => {
-      const unit = artboard.clientWidth / Number(artboard.style.getPropertyValue('--art-width'));
-      if (!unit) return; // the artboard is hidden at this viewport width
-      const shapes = cards.map((card) => {
-        if (!card) return null;
-        const style = getComputedStyle(card);
-        const matrix = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
-        const localX = parseFloat(style.width) / unit / 2;
-        const localY = parseFloat(style.height) / unit / 2;
-        return {
-          card,
-          localX,
-          localY,
-          height: localY * 2,
-          offsetX: card.offsetLeft / unit,
-          offsetY: card.offsetTop / unit,
-          centreX: matrix.a * localX + matrix.c * localY,
-          centreY: matrix.b * localX + matrix.d * localY,
-          tilt: Math.atan2(matrix.b, matrix.a) * 180 / Math.PI,
-        };
-      });
-      const middle = shapes[group.center];
-      const sideHeight = Math.max(...shapes.filter((shape, i) => shape && i !== group.center).map((shape) => shape.height));
-      if (!middle || !sideHeight) return;
-      // Pull-out keeps the card on its artboard: 30 units of air on each side.
-      const artWidth = Number(artboard.style.getPropertyValue('--art-width'));
-      let min = -Infinity;
-      let max = Infinity;
-      if (group.clamp) {
-        const base = holder.closest('.frame') || artboard;
-        const origin = (holder.getBoundingClientRect().left - base.getBoundingClientRect().left) / unit;
-        min = 30 - origin;
-        max = artWidth - 30 - origin;
-      }
-      for (const shape of shapes) {
-        if (!shape) continue;
-        const { card } = shape;
-        const scale = middle.height * group.scale / shape.height;
-        const half = shape.localX * scale;
-        // Centres are relative to the card's own corner; the clamp works on the artboard.
-        const targetX = Math.min(Math.max(shape.offsetX + shape.centreX, min + half), max - half) - shape.offsetX;
-        const targetY = middle.offsetY + middle.centreY - group.lift - shape.offsetY;
-        card.style.setProperty('--ax', `calc(var(--unit) * ${shape.centreX.toFixed(2)})`);
-        card.style.setProperty('--ay', `calc(var(--unit) * ${shape.centreY.toFixed(2)})`);
-        card.style.setProperty('--px', `calc(var(--unit) * ${(targetX - scale * shape.localX).toFixed(2)})`);
-        card.style.setProperty('--py', `calc(var(--unit) * ${(targetY - scale * shape.localY).toFixed(2)})`);
-        card.style.setProperty('--ps', scale.toFixed(4));
-        card.style.setProperty('--sb', (sideHeight * group.back / shape.height).toFixed(4));
-        card.style.setProperty('--tilt', `${shape.tilt.toFixed(4)}deg`);
-      }
-    };
-
-    const render = () => {
-      for (const card of cards) {
-        if (!card) continue;
-        const out = card === pulled;
-        card.classList.toggle('is-active', out || card === active);
-        card.classList.toggle('is-pulled', out);
-        const hit = card.lastElementChild;
-        const title = card.querySelector('.figma-copy')?.textContent || 'Advice card ' + (cards.indexOf(card) + 1);
-        hit.setAttribute('aria-pressed', String(out));
-        hit.setAttribute('aria-label', (out ? 'Put back ' : 'Pull out ') + title.trim());
-      }
-      holder.classList.toggle('has-pulled', !!pulled);
-    };
-
-    const rest = () => {
-      active = pulled || cards[group.center];
-      render();
-    };
-    holder.addEventListener('pointerover', (event) => {
-      const card = event.target.closest('.advice-photo');
-      if (card && holder.contains(card)) {
-        active = card;
-        render();
-      }
-    });
-    holder.addEventListener('pointerleave', rest);
-    holder.addEventListener('focusin', (event) => {
-      const card = event.target.closest('.advice-photo');
-      if (card) {
-        active = card;
-        render();
-      }
-    });
-    holder.addEventListener('focusout', rest);
-    window.addEventListener('resize', () => requestAnimationFrame(measure));
-    window.addEventListener('load', measure);
-    measure();
-    rest();
-  }
-})();
 if (window.Choices) document.querySelectorAll('#club select[data-date-part]').forEach(select => {
   const box = select.style;
   const picker = new Choices(select, {searchEnabled:false, shouldSort:false, allowHTML:false, itemSelectText:'', position:'auto'});
@@ -580,3 +483,23 @@ if (window.Choices) document.querySelectorAll('#club select[data-date-part]').fo
   menu.addEventListener('toggle', sync);
   sync();
 })();
+
+for (const popup of document.querySelectorAll('.why-popup')) {
+  const index = Number(popup.id.split('-').pop());
+  for (const button of popup.querySelectorAll('[data-phase]')) {
+    button.disabled = (index === 1 && button.dataset.phase.endsWith('-1')) || (index === 6 && button.dataset.phase.endsWith(':1'));
+  }
+}
+const blogRail = document.querySelector('[data-layer="1:1322"]');
+if (blogRail) {
+  const arrows = [...document.querySelectorAll('[data-slide^="1:1322:"]')];
+  const update = () => arrows.forEach(button => {
+    button.disabled = button.dataset.slide.endsWith('-1') ? blogRail.scrollLeft < 2 : blogRail.scrollLeft >= blogRail.scrollWidth - blogRail.clientWidth - 2;
+  });
+  blogRail.addEventListener('scroll',update,{passive:true});
+  new ResizeObserver(update).observe(blogRail);
+}
+
+document.querySelector('.offer-dismiss')?.addEventListener('click', event => {
+  event.currentTarget.closest('.offer-float').hidden = true;
+});

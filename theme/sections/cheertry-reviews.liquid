@@ -1,4 +1,5 @@
-<section id="reviews" class="figma-section">
+<div class="offer-float"><button class="offer-tab" type="button" data-open="offer" aria-haspopup="dialog">{{ section.settings.copy_498 | escape }}</button><button class="offer-dismiss" type="button" aria-label="Dismiss offer"><span aria-hidden="true">×</span></button></div>
+<section id="reviews" data-layout="{{ section.settings.layout }}" class="figma-section">{% if section.settings.layout == "quotes" %}<div class="wrap"><h2>{{ section.settings.copy_381 | default: "Parent reviews" | escape }}</h2><div class="grid"><blockquote>{{ section.settings.copy_429 | escape }}<cite>{{ section.settings.copy_431 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_446 | escape }}<cite>{{ section.settings.copy_452 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_470 | escape }}<cite>{{ section.settings.copy_466 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_977 | escape }}<cite>{{ section.settings.copy_975 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_984 | escape }}<cite>{{ section.settings.copy_986 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_1015 | escape }}<cite>{{ section.settings.copy_1013 | escape }}</cite></blockquote></div></div>{% endif %}
 <div class="artwork art-desktop" style="--art-width:1920;--art-height:2064">
 <div class="layer frame" data-layer="1:380" style="left:0px;top:0px;width:calc(var(--unit) * 1920);height:calc(var(--unit) * 2064);overflow:hidden">
 <span class="layer-fill" aria-hidden="true" style="background:rgb(255 255 255 / 1)"></span>
@@ -447,7 +448,7 @@
 <div class="layer" data-layer="1:370" style="left:0px;top:calc(var(--unit) * 60);width:calc(var(--unit) * 505);height:calc(var(--unit) * 100)">
 <button class="layer" data-layer="1:371" type="submit" style="left:0px;top:0px;width:calc(var(--unit) * 505);height:calc(var(--unit) * 40);border-radius:calc(var(--unit) * 99999) calc(var(--unit) * 99999) calc(var(--unit) * 99999) calc(var(--unit) * 99999)">
 <span class="layer-fill" aria-hidden="true" style="background:rgb(255 255 255 / 1)"></span>
-<span class="layer figma-copy" data-layer="1:372" style="left:calc(var(--unit) * 218.5);top:calc(var(--unit) * 8.5);width:calc(var(--unit) * 68);height:calc(var(--unit) * 23);color:rgb(210 177 151 / 1);font-weight:500;font-size:calc(var(--unit) * 18);line-height:calc(var(--unit) * 22.5);letter-spacing:0px;text-align:center;justify-content:center"><span>{{ section.settings.copy_372 | escape }}</span></span>
+<span class="layer figma-copy" data-layer="1:372" style="left:calc(var(--unit) * 218.5);top:calc(var(--unit) * 8.5);width:calc(var(--unit) * 68);height:calc(var(--unit) * 23);color:rgb(210 177 151 / 1);font-weight:500;font-size:calc(var(--unit) * 18);line-height:calc(var(--unit) * 22.5);letter-spacing:0px;text-align:center;justify-content:center"><span>Continue</span></span>
 </button>
 <div class="layer" data-layer="1:373" style="left:0px;top:calc(var(--unit) * 60);width:calc(var(--unit) * 483);height:calc(var(--unit) * 40)">
 <div class="layer" data-layer="1:374" style="left:calc(var(--unit) * 10);top:0px;width:calc(var(--unit) * 16);height:calc(var(--unit) * 40)">
@@ -518,7 +519,7 @@
 <div class="layer" data-layer="1:935" style="left:0px;top:calc(var(--unit) * 50);width:calc(var(--unit) * 282);height:calc(var(--unit) * 66)">
 <button class="layer" data-layer="1:936" type="submit" style="left:0px;top:0px;width:calc(var(--unit) * 282);height:calc(var(--unit) * 30);border-radius:calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999) calc(var(--unit) * 999)">
 <span class="layer-fill" aria-hidden="true" style="background:rgb(255 255 255 / 1)"></span>
-<span class="layer figma-copy" data-layer="1:937" style="left:calc(var(--unit) * 20);top:calc(var(--unit) * 7);width:calc(var(--unit) * 242);height:calc(var(--unit) * 16);color:rgb(210 177 151 / 1);font-weight:600;font-size:calc(var(--unit) * 12);line-height:calc(var(--unit) * 15.6);letter-spacing:0px;text-align:center;justify-content:center"><span>{{ section.settings.copy_937 | escape }}</span></span>
+<span class="layer figma-copy" data-layer="1:937" style="left:calc(var(--unit) * 20);top:calc(var(--unit) * 7);width:calc(var(--unit) * 242);height:calc(var(--unit) * 16);color:rgb(210 177 151 / 1);font-weight:600;font-size:calc(var(--unit) * 12);line-height:calc(var(--unit) * 15.6);letter-spacing:0px;text-align:center;justify-content:center"><span>Continue</span></span>
 </button>
 <div class="layer" data-layer="1:938" style="left:0px;top:calc(var(--unit) * 40);width:calc(var(--unit) * 282);height:calc(var(--unit) * 26)">
 <div class="layer" data-layer="1:939" style="left:0px;top:0px;width:calc(var(--unit) * 6);height:calc(var(--unit) * 10)">
@@ -547,7 +548,7 @@
 {% schema %}
 {
   "name": "Cheertry reviews",
-  "settings": [
+  "settings": [{"type": "select", "id": "layout", "label": "Review layout", "default": "artwork", "options": [{"value": "artwork", "label": "Designed collage"}, {"value": "quotes", "label": "Review cards"}]},
     {
       "type": "textarea",
       "id": "copy_365",
