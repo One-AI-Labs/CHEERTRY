@@ -400,36 +400,141 @@ document.addEventListener('submit', (event) => {
   sync();
 })();
 
-// Keep the exported card artwork intact and add native button hit areas.
+// Good Advice keeps the exported card artwork intact and adds native button hit
+// areas. Exactly one card is "active": on desktop it is the card under the
+// pointer (the middle card when the pointer is away), on touch devices the
+// middle card. A click pulls the active card out of the fan — straightened,
+// grown to one shared size and lifted — while every other card, the middle one
+// included, shrinks to one shared size. Clicking again puts it back.
 (() => {
-  const section = document.querySelector('#advice');
-  if (!section) return;
-  const create = (id, i) => {
-    const card = section.querySelector('[data-layer="1:' + id + '"]');
-    const photo = card?.querySelectorAll('img');
-    if (!photo?.length) return;
-    const label = card.innerText.trim().replace(/\s+/g, ' ') || 'Advice card ' + (i + 1);
-    const hit = document.createElement('button');
-    hit.type = 'button';
-    hit.className = 'advice-enlarge';
-    card.classList.add('advice-photo');
-    card.append(hit);
-    // A click pins or releases the same enlargement the hover shows; no dialog.
-    const sync = () => {
-      const on = card.classList.contains('is-enlarged');
-      hit.setAttribute('aria-pressed', String(on));
-      hit.setAttribute('aria-label', (on ? 'Restore ' : 'Enlarge ') + label);
-    };
-    sync();
-    hit.addEventListener('click', () => {
-      card.classList.toggle('is-enlarged');
-      sync();
-    });
-  };
-  [766, 770, 774, 772, 768].forEach(create);
-  [1323, 1329, 1335].forEach(create);
-})();
+  // For each group: how far the middle card grows when pulled (scale, lift in
+  // artboard units), the shared size the other cards shrink to relative to the
+  // tallest of them (back), and whether a pulled card is kept on the artboard.
+  // The phone cards live in a clipping scroll strip, so they keep their place.
+  const groups = [
+    { holder: '[data-layer="1:765"]', ids: [766, 770, 774, 772, 768], center: 2, scale: 1.1, lift: 36, back: .88, clamp: true },
+    { holder: '[data-layer="1:1322"] .scroll-content', ids: [1323, 1329, 1335], center: 1, scale: 1, lift: 0, back: .88 },
+  ];
+  for (const group of groups) {
+    const holder = document.querySelector(group.holder);
+    if (!holder) continue;
+    holder.classList.add('advice-group');
+    const artboard = holder.closest('.artwork');
+    const cards = [];
+    let active;
+    let pulled;
 
+    group.ids.forEach((id, i) => {
+      const card = holder.querySelector(':scope > [data-layer="1:' + id + '"]');
+      if (!card?.querySelector('img')) return;
+      card.classList.add('advice-photo');
+      cards[i] = card;
+      const hit = document.createElement('button');
+      hit.type = 'button';
+      hit.className = 'advice-enlarge';
+      card.append(hit);
+      hit.addEventListener('click', () => {
+        pulled = pulled === card ? null : card;
+        if (pulled) active = card;
+        render();
+      });
+    });
+
+    // Figma lays the cards out with a rotation matrix about the top-left corner.
+    // Scaling, straightening and moving them must be expressed against that, so
+    // the centre and size of every card are derived from the matrix (artboard units).
+    const measure = () => {
+      const unit = artboard.clientWidth / Number(artboard.style.getPropertyValue('--art-width'));
+      if (!unit) return; // the artboard is hidden at this viewport width
+      const shapes = cards.map((card) => {
+        if (!card) return null;
+        const style = getComputedStyle(card);
+        const matrix = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
+        const localX = parseFloat(style.width) / unit / 2;
+        const localY = parseFloat(style.height) / unit / 2;
+        return {
+          card,
+          localX,
+          localY,
+          height: localY * 2,
+          offsetX: card.offsetLeft / unit,
+          offsetY: card.offsetTop / unit,
+          centreX: matrix.a * localX + matrix.c * localY,
+          centreY: matrix.b * localX + matrix.d * localY,
+          tilt: Math.atan2(matrix.b, matrix.a) * 180 / Math.PI,
+        };
+      });
+      const middle = shapes[group.center];
+      const sideHeight = Math.max(...shapes.filter((shape, i) => shape && i !== group.center).map((shape) => shape.height));
+      if (!middle || !sideHeight) return;
+      // Pull-out keeps the card on its artboard: 30 units of air on each side.
+      const artWidth = Number(artboard.style.getPropertyValue('--art-width'));
+      let min = -Infinity;
+      let max = Infinity;
+      if (group.clamp) {
+        const base = holder.closest('.frame') || artboard;
+        const origin = (holder.getBoundingClientRect().left - base.getBoundingClientRect().left) / unit;
+        min = 30 - origin;
+        max = artWidth - 30 - origin;
+      }
+      for (const shape of shapes) {
+        if (!shape) continue;
+        const { card } = shape;
+        const scale = middle.height * group.scale / shape.height;
+        const half = shape.localX * scale;
+        // Centres are relative to the card's own corner; the clamp works on the artboard.
+        const targetX = Math.min(Math.max(shape.offsetX + shape.centreX, min + half), max - half) - shape.offsetX;
+        const targetY = middle.offsetY + middle.centreY - group.lift - shape.offsetY;
+        card.style.setProperty('--ax', `calc(var(--unit) * ${shape.centreX.toFixed(2)})`);
+        card.style.setProperty('--ay', `calc(var(--unit) * ${shape.centreY.toFixed(2)})`);
+        card.style.setProperty('--px', `calc(var(--unit) * ${(targetX - scale * shape.localX).toFixed(2)})`);
+        card.style.setProperty('--py', `calc(var(--unit) * ${(targetY - scale * shape.localY).toFixed(2)})`);
+        card.style.setProperty('--ps', scale.toFixed(4));
+        card.style.setProperty('--sb', (sideHeight * group.back / shape.height).toFixed(4));
+        card.style.setProperty('--tilt', `${shape.tilt.toFixed(4)}deg`);
+      }
+    };
+
+    const render = () => {
+      for (const card of cards) {
+        if (!card) continue;
+        const out = card === pulled;
+        card.classList.toggle('is-active', out || card === active);
+        card.classList.toggle('is-pulled', out);
+        const hit = card.lastElementChild;
+        const title = card.querySelector('.figma-copy')?.textContent || 'Advice card ' + (cards.indexOf(card) + 1);
+        hit.setAttribute('aria-pressed', String(out));
+        hit.setAttribute('aria-label', (out ? 'Put back ' : 'Pull out ') + title.trim());
+      }
+      holder.classList.toggle('has-pulled', !!pulled);
+    };
+
+    const rest = () => {
+      active = pulled || cards[group.center];
+      render();
+    };
+    holder.addEventListener('pointerover', (event) => {
+      const card = event.target.closest('.advice-photo');
+      if (card && holder.contains(card)) {
+        active = card;
+        render();
+      }
+    });
+    holder.addEventListener('pointerleave', rest);
+    holder.addEventListener('focusin', (event) => {
+      const card = event.target.closest('.advice-photo');
+      if (card) {
+        active = card;
+        render();
+      }
+    });
+    holder.addEventListener('focusout', rest);
+    window.addEventListener('resize', () => requestAnimationFrame(measure));
+    window.addEventListener('load', measure);
+    measure();
+    rest();
+  }
+})();
 if (window.Choices) document.querySelectorAll('#club select[data-date-part]').forEach(select => {
   const box = select.style;
   const picker = new Choices(select, {searchEnabled:false, shouldSort:false, allowHTML:false, itemSelectText:'', position:'auto'});

@@ -206,7 +206,19 @@ body:has(dialog[open]) { overflow: hidden }
   color:#7b5a3d;
 }
 .ios-menu-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
-.ios-menu a:is(:hover,:active,:focus-visible) { background:rgb(122 90 60 / .1); outline:none }
+#mobile-navigation .ios-menu a { transition:background-color .15s ease,box-shadow .15s ease }
+.ios-menu-icon { transition:transform .15s ease, background-color .15s ease }
+@media (any-hover:hover) {
+  .ios-menu a:hover { background:#f8eddf; box-shadow:inset 3px 0 #ac805b }
+  .ios-menu a:hover .ios-menu-icon { transform:translateX(2px); background:#e4c9b0 }
+}
+.ios-menu a:focus-visible { outline:2px solid #805d41; outline-offset:-2px }
+.ios-menu a:active { background:#e6ccb5 }
+.ios-menu a:active .ios-menu-icon { transform:scale(.94) }
+@media (prefers-reduced-motion:reduce) {
+  #mobile-navigation .ios-menu a, .ios-menu .ios-menu-icon { transition:none }
+  .ios-menu a:is(:hover,:active) .ios-menu-icon { transform:none }
+}
 @media (prefers-reduced-motion:reduce) {
   #mobile-navigation, #mobile-navigation::backdrop { transition:none }
 }
@@ -343,31 +355,37 @@ body:has(dialog[open]) { overflow: hidden }
 }
 [data-guide-open]:is(:focus-visible,:active) > .layer:last-child > .layer-fill { background-color:#ffc926 !important }
 
-.advice-photo { transition:translate .3s ease, scale .3s ease, filter .3s ease }
-.advice-photo img { transition:scale .45s ease }
+/* Good Advice: one card of a group is active (the one under the pointer, or the
+   middle card by default). The active card comes forward, the others step
+   back. A click pulls the active card out of the fan: straightened, grown to
+   one shared size and lifted, while every other card shrinks to one shared
+   size. --ax/--ay keep the visual centre fixed, because Figma rotates and the
+   cards scale about 0 0. */
+.advice-group .advice-photo {
+  --s:.94;
+  --lift:0px;
+  translate:calc((1 - var(--s)) * var(--ax)) calc((1 - var(--s)) * var(--ay) - var(--lift));
+  scale:var(--s);
+  transition:translate .5s cubic-bezier(.16,1,.3,1), scale .5s cubic-bezier(.16,1,.3,1), rotate .55s cubic-bezier(.16,1,.3,1), filter .4s ease, opacity .35s ease;
+}
+.advice-photo.is-active { --s:1.05; --lift:calc(var(--unit) * 14); z-index:3; filter:drop-shadow(0 calc(var(--unit) * 20) calc(var(--unit) * 26) rgb(58 44 30 / .3)) !important }
+.advice-group.has-pulled .advice-photo:not(.is-pulled) { --s:var(--sb,.88); opacity:.42 }
+.advice-photo.is-pulled {
+  z-index:5;
+  translate:var(--px) var(--py);
+  scale:var(--ps);
+  rotate:calc(var(--tilt) * -1);
+  filter:drop-shadow(0 calc(var(--unit) * 44) calc(var(--unit) * 64) rgb(58 44 30 / .38)) !important;
+  transition:translate .65s cubic-bezier(.16,1,.3,1), scale .65s cubic-bezier(.16,1,.3,1), rotate .65s cubic-bezier(.16,1,.3,1), filter .5s ease, opacity .35s ease;
+}
+/* Phone cards sit in a clipping scroll strip: no lift, no extra scale. */
+.art-mobile .advice-group .advice-photo { --lift:0px }
+.art-mobile .advice-photo.is-active { --s:1 }
 .artwork .advice-enlarge { position:absolute; inset:0; width:100%; height:100%; border-radius:inherit; cursor:zoom-in }
+.advice-photo.is-pulled .advice-enlarge { cursor:zoom-out }
 .artwork .advice-enlarge:focus-visible { outline:2px solid #fff; outline-offset:-8px }
-/* Hover enlarges the card a little; a click pins the same enlargement until the
-   next click. Keyboard users toggle with Enter/Space, so focus itself stays neutral. */
-@media (hover:hover) and (pointer:fine) {
-  .advice-photo:not(.is-enlarged):hover {
-    translate:0 calc(var(--unit) * -18);
-    scale:1.04;
-    z-index:3;
-    filter:drop-shadow(0 calc(var(--unit) * 20) calc(var(--unit) * 26) rgb(58 44 30 / .3)) !important;
-  }
-  .advice-photo:not(.is-enlarged):hover img { scale:1.07 }
-}
-.advice-photo.is-enlarged {
-  translate:0 calc(var(--unit) * -18);
-  scale:1.04;
-  z-index:3;
-  filter:drop-shadow(0 calc(var(--unit) * 20) calc(var(--unit) * 26) rgb(58 44 30 / .3)) !important;
-}
-.advice-photo.is-enlarged img { scale:1.07 }
-.advice-photo.is-enlarged .advice-enlarge { cursor:zoom-out }
 @media (prefers-reduced-motion:reduce) {
-  .advice-photo, .advice-photo img { transition:none }
+  .advice-photo { transition:none }
 }
 
 /* Why Cheertry "+" mark: the Figma ring is white at 20% and vanishes over bright
