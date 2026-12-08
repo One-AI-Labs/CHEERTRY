@@ -1,0 +1,28 @@
+{%- assign shown = 0 -%}
+{%- capture cards -%}
+  {%- for review in shop.metaobjects.product_review.values -%}
+    {%- assign rating = review.rating.value -%}
+    {%- assign score = rating.rating | plus: 0 -%}
+    {%- assign maximum = rating.scale_max | plus: 0 -%}
+    {%- assign item = review.product.value -%}
+    {%- if maximum == 5 and score >= 4 and review.published_at.value != blank and review.body.value != blank and item.url != blank -%}
+      <figure class="customer-review">
+        <figcaption>
+          <a href="{{ item.url | escape }}">{{ item.title | escape }}</a>
+          <span>{{ score }} / 5 ★</span>
+        </figcaption>
+        {% if review.title.value != blank %}<h3>{{ review.title.value | escape }}</h3>{% endif %}
+        <blockquote>{{ review.body.value | escape | newline_to_br }}</blockquote>
+        {% if review.author_display_name.value != blank %}<p>{{ review.author_display_name.value | escape }}</p>{% endif %}
+      </figure>
+      {%- assign shown = shown | plus: 1 -%}
+      {%- if shown == 6 -%}{%- break -%}{%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{% if shown > 0 %}
+  <div class="wrap featured-product-reviews">
+    <h2>Featured customer reviews</h2>
+    <div>{{ cards }}</div>
+  </div>
+{% endif %}

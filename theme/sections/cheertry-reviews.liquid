@@ -1,5 +1,15 @@
 <div class="offer-float"><button class="offer-tab" type="button" data-open="offer" aria-haspopup="dialog">{{ section.settings.copy_498 | escape }}</button><button class="offer-dismiss" type="button" aria-label="Dismiss offer"><span aria-hidden="true">×</span></button></div>
-<section id="reviews" data-layout="{{ section.settings.layout }}" class="figma-section">{% if section.settings.layout == "quotes" %}<div class="wrap"><h2>{{ section.settings.copy_381 | default: "Parent reviews" | escape }}</h2><div class="grid"><blockquote>{{ section.settings.copy_429 | escape }}<cite>{{ section.settings.copy_431 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_446 | escape }}<cite>{{ section.settings.copy_452 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_470 | escape }}<cite>{{ section.settings.copy_466 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_977 | escape }}<cite>{{ section.settings.copy_975 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_984 | escape }}<cite>{{ section.settings.copy_986 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_1015 | escape }}<cite>{{ section.settings.copy_1013 | escape }}</cite></blockquote></div></div>{% endif %}
+{% assign review_layout = section.settings.layout %}
+{% if review_layout == 'product_reviews' %}
+  {% capture featured_reviews %}{% render 'featured-product-reviews' %}{% endcapture %}
+  {% assign featured_reviews = featured_reviews | strip %}
+  {% if featured_reviews == blank %}{% assign review_layout = 'artwork' %}{% endif %}
+{% endif %}
+<section id="reviews" data-layout="{{ review_layout }}" class="figma-section">
+{% if review_layout == 'product_reviews' %}
+  {{ featured_reviews }}
+{% else %}
+{% if section.settings.layout == "quotes" %}<div class="wrap"><h2>{{ section.settings.copy_381 | default: "Parent reviews" | escape }}</h2><div class="grid"><blockquote>{{ section.settings.copy_429 | escape }}<cite>{{ section.settings.copy_431 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_446 | escape }}<cite>{{ section.settings.copy_452 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_470 | escape }}<cite>{{ section.settings.copy_466 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_977 | escape }}<cite>{{ section.settings.copy_975 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_984 | escape }}<cite>{{ section.settings.copy_986 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_1015 | escape }}<cite>{{ section.settings.copy_1013 | escape }}</cite></blockquote></div></div>{% endif %}
 <div class="artwork art-desktop" style="--art-width:1920;--art-height:2064">
 <div class="layer frame" data-layer="1:380" style="left:0px;top:0px;width:calc(var(--unit) * 1920);height:calc(var(--unit) * 2064);overflow:hidden">
 <span class="layer-fill" aria-hidden="true" style="background:rgb(255 255 255 / 1)"></span>
@@ -421,6 +431,7 @@
 </div><dialog id="reviews-detail" class="figma-dialog" aria-label="Parent reviews">
 <div class="preview-dialog"><button type="button" data-close>Close</button><h2>Parent reviews</h2><blockquote>{{ section.settings.copy_429 | escape }}<cite>{{ section.settings.copy_431 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_446 | escape }}<cite>{{ section.settings.copy_452 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_470 | escape }}<cite>{{ section.settings.copy_466 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_977 | escape }}<cite>{{ section.settings.copy_975 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_984 | escape }}<cite>{{ section.settings.copy_986 | escape }}</cite></blockquote><blockquote>{{ section.settings.copy_1015 | escape }}<cite>{{ section.settings.copy_1013 | escape }}</cite></blockquote></div>
 </dialog>
+{% endif %}
 <dialog id="offer" class="figma-dialog" aria-label="Sign up for 25% off">
 <div class="artwork art-desktop" style="--art-width:1437;--art-height:754">
 {% form 'customer', id: 'offer-signup-desktop' %}<div class="signup-feedback">{{ form.errors | default_errors }}{% if form.posted_successfully? %}<p role="status">Thanks for signing up.</p>{% endif %}</div><input type="hidden" name="contact[tags]" value="newsletter"><input type="hidden" name="contact[note][Birthday]" data-birthday><div class="layer frame" data-layer="1:356" style="left:0px;top:0px;width:calc(var(--unit) * 1437);height:calc(var(--unit) * 754);border-radius:calc(var(--unit) * 40) calc(var(--unit) * 40) calc(var(--unit) * 40) calc(var(--unit) * 40);filter:drop-shadow(0px 0px calc(var(--unit) * 40) rgb(0 0 0 / 0.25))">
@@ -548,7 +559,7 @@
 {% schema %}
 {
   "name": "Cheertry reviews",
-  "settings": [{"type": "select", "id": "layout", "label": "Review layout", "default": "artwork", "options": [{"value": "artwork", "label": "Designed collage"}, {"value": "quotes", "label": "Review cards"}]},
+  "settings": [{"type": "select", "id": "layout", "label": "Review layout", "default": "product_reviews", "options": [{"value":"product_reviews","label":"Featured product reviews"}, {"value": "artwork", "label": "Designed collage"}, {"value": "quotes", "label": "Review cards"}]},
     {
       "type": "textarea",
       "id": "copy_365",

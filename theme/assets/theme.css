@@ -114,6 +114,7 @@ body:has(dialog[open]) { overflow: hidden }
 .figma-dialog { width:min(1440px,95vw); max-width:95vw; padding:0; }
 .figma-dialog:has(.preview-dialog):not(:has(.artwork)) { width:min(800px,94vw) }
 .figma-dialog:has(#offer-signup-desktop) { width:min(1120px,95vw) }
+#offer, #account-preview, #account-password { background:transparent }
 .figma-dialog.guide-popup {
   width: min(78.90625vw, calc(92dvh * 1515 / 1196), 1515px);
   max-width: none;
@@ -224,7 +225,13 @@ body:has(dialog[open]) { overflow: hidden }
   .art-desktop { display:none }
   .art-mobile { display:block }
   .figma-dialog { width:min(450px,96vw); }
-  .figma-dialog.guide-popup { width: min(100vw, 450px); max-height: 100dvh }
+  .figma-dialog.guide-popup {
+    --guide-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    width: min(100%, 450px, calc(var(--guide-height) * 402 / 874));
+    max-height: var(--guide-height);
+    inset-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+    overflow: clip;
+  }
   .guide-popup::backdrop { backdrop-filter: blur(23px) }
   .figma-dialog.why-popup {
     width: min(100vw, 450px);
@@ -278,15 +285,15 @@ body:has(dialog[open]) { overflow: hidden }
   top:0 !important;
   width:100% !important;
   height:calc(var(--unit) * 92) !important;
-  border-radius:0 0 calc(var(--unit) * 34) calc(var(--unit) * 34) !important;
+  border-radius:0 !important;
   z-index:80;
-  background:#fff8ed;
-  box-shadow:0 10px 26px rgb(58 44 30 / .14);
+  background:rgb(255 248 237 / var(--dock-progress, 1));
+  box-shadow:0 10px 26px rgb(58 44 30 / calc(.14 * var(--dock-progress, 1)));
 }
 /* The mobile header artwork is white-on-photo; on the cream bar it must turn brand brown. */
 .hero-nav-m.is-nav-floating svg path,
 .hero-nav-m.is-nav-floating svg rect,
-.hero-nav-m.is-nav-floating svg circle { fill:#5a4530 }
+.hero-nav-m.is-nav-floating svg circle { fill:currentColor }
 
 /* Once docked the pill sits outside .artwork, so its artboard rules must be re-applied
    (the mobile one too, otherwise the browser draws its native button frame on the
@@ -458,7 +465,15 @@ body:has(dialog[open]) { overflow: hidden }
 #club .choices__list--dropdown.is-active { display:block }
 #club .choices__list--dropdown > .choices__list { overflow-y:auto; max-height:min(208px,38dvh); overscroll-behavior:contain }
 #club .choices__item--choice { padding:8px 12px; border-radius:12px }
-#club .choices__item--choice:is(.is-highlighted,.is-selected) { background:#efdfd0 }
+#club .choices__item--choice.is-highlighted { background:#efdfd0 }
+#club .choices__item--choice.is-selected {
+  font-weight:600;
+  box-shadow:inset 3px 0 #805d41;
+}
+#club .choices.is-open .choices__inner { box-shadow:inset 0 0 0 2px #805d41 }
+@media (pointer:coarse) {
+  #club .choices__item--choice { min-height:44px; display:flex; align-items:center }
+}
 
 /* Figma 1:148 fades the warm overlay at 38.75% and the blur at 63%.
    The gradient/blur belong to the photo layer only (directly above the photo image),
@@ -499,7 +514,15 @@ body:has(dialog[open]) { overflow: hidden }
   display:grid;place-items:center;padding:0;background:rgb(0 0 0 / .3);color:white;
   font:300 calc(28 * var(--u))/1 Arial,sans-serif;cursor:pointer;
 }
-.offer-dismiss::after {content:"";position:absolute;inset:-4px}
+.offer-dismiss::after {
+  content:"";
+  position:absolute;
+  width:max(100%,44px);
+  height:max(100%,44px);
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+}
 @media (max-width:959px) {
   .offer-float {--u:.5px;filter:drop-shadow(0 0 20px rgb(0 0 0 / .1))}
   .offer-tab {width:76px}
@@ -512,20 +535,100 @@ body:has(dialog[open]) { overflow: hidden }
 #guide-popup :is([data-layer="1:629"],[data-layer="1:657"]) { top:calc(var(--unit) * 1088.5) !important }
 #guide-popup [data-layer="1:1078"] { top:calc(var(--unit) * 169) !important }
 .guide-arrow { position:absolute;bottom:5%;width:36px;height:36px;border:0;border-radius:50%;color:white;background:#62574f;cursor:pointer;font:24px/1 sans-serif }
-.guide-arrow.prev {left:40%}.guide-arrow.next {right:40%}
+.guide-arrow.prev { right:calc(50% + var(--guide-arrow-offset)) }
+.guide-arrow.next { left:calc(50% + var(--guide-arrow-offset)) }
 button:disabled { opacity:.4 }
 .article-link { position:absolute;inset:0;border-radius:inherit }
-#advice .art-desktop [data-article-url] { transition:scale .2s,translate .2s }
-@media(hover:hover) { #advice .art-desktop [data-article-url]:hover { scale:1.05;translate:0 -6px;z-index:1 } }
-[data-layer="1:1322"] {scroll-snap-type:x mandatory}
-[data-layer="1:1322"] .scroll-content { display:flex;width:300% !important }
-[data-layer="1:1322"] [data-article-url] {position:relative;left:auto !important;margin-inline:auto;flex:none;scroll-snap-align:center;scroll-snap-stop:always}
+.article-link:focus-visible {
+  outline:2px solid #fff8ed;
+  outline-offset:-5px;
+  box-shadow:inset 0 0 0 6px #674d3b;
+}
+#advice .art-desktop [data-article-url] { transition:scale 250ms ease-out, translate 250ms ease-out, rotate 250ms ease-out }
+.art-desktop [data-layer="1:766"], .art-desktop [data-layer="1:768"] { --fan-width:348 }
+.art-desktop [data-layer="1:770"], .art-desktop [data-layer="1:772"] { --fan-width:408 }
+.art-desktop [data-layer="1:774"] { --fan-width:492 }
+#advice [data-fan-size="small"] { --fan-target:348 }
+#advice [data-fan-size="medium"] { --fan-target:408; z-index:1 }
+#advice [data-fan-size="large"] { --fan-target:492 }
+#advice .art-desktop [data-fan-size] {
+  --fan-scale:calc(var(--fan-target) / var(--fan-width));
+  scale:var(--fan-scale);
+  translate:calc(var(--unit) * var(--fan-dx)) calc(var(--unit) * var(--fan-dy));
+  rotate:var(--fan-turn);
+}
+#advice .art-desktop [data-article-url].is-returning { z-index:2 }
+#advice .art-desktop [data-article-url].is-selected { z-index:3 }
+@media (prefers-reduced-motion:reduce) {
+  #advice .art-desktop [data-article-url] { transition:none }
+}
+/* Each mobile card occupies one scroll page at the current rail width. */
+:is([data-layer="1:1170"], [data-layer="1:1322"]) {
+  touch-action:pan-y pinch-zoom;
+  scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain;
+}
+:is([data-layer="1:1170"], [data-layer="1:1322"]) .scroll-content {
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:calc(100% / var(--page-count));
+  justify-items:center;
+  width:calc(100% * var(--page-count)) !important;
+}
+:is([data-layer="1:1170"], [data-layer="1:1322"]) .scroll-content > .layer {
+  position:relative;
+  left:auto !important;
+  scroll-snap-align:center;
+  scroll-snap-stop:always;
+}
+/* Include the trailing half-gutter in the scrollable width of the final page. */
+[data-layer="1:1170"] { --page-count:6 }
+[data-layer="1:1322"] { --page-count:3 }
+[data-layer="1:1322"] [data-article-url] .figma-copy {
+  width:100% !important;
+  text-align:center !important;
+}
 [data-layer="1:1322"] [data-article-url] img {inset:0 !important;width:100% !important;height:100% !important;object-fit:cover !important}
 #club .choices__inner .choices__placeholder,#club input[type=email]::placeholder {color:#674d3b}
 #club input[type=email] {opacity:1 !important;background:#f4e6da}
-@media(prefers-reduced-motion:no-preference) { #why-desktop-expanded:not([hidden]) [data-layer="1:713"],#why-desktop-overview:not([hidden]) .scroll-strip {animation:open-panel .22s ease-out} }
-.artwork button.guide-arrow { position:absolute;z-index:4;bottom:6%;width:36px;height:36px;display:grid;place-items:center;background:#655b54;color:#fff;border-radius:50%;font-size:25px;line-height:1 }
-[data-slide^="1:1322:"]:not(:disabled) .layer-fill {background:#77675b !important}
+@media (prefers-reduced-motion:no-preference) {
+  #why-desktop-expanded [data-layer="1:724"] img {
+    height:110% !important;
+    object-fit:cover;
+    transform:translateY(-6.95%);
+  }
+  #why-desktop-overview:not([hidden]) .scroll-strip { animation:backdrop-arrive 240ms ease-out }
+}
+.artwork button.guide-arrow { --guide-arrow-offset:calc(var(--unit) * 22 + 24px);
+  position:absolute;z-index:4;top:calc(var(--unit) * 1093.5 - 22px);bottom:auto;width:44px;height:44px;display:grid;place-items:center;background:#655b54;color:#fff;border-radius:50%;font-size:25px;line-height:1 }
+.guide-controls {
+  position:absolute; z-index:5; top:91.43%; left:50%; translate:-50% -50%;
+  display:flex; align-items:center; gap:0;
+}
+.guide-controls button {
+  display:grid; place-items:center; padding:0; border:0; cursor:pointer;
+  background:#655b54; color:white; border-radius:50%; width:44px; height:44px; font:24px/1 sans-serif;
+}
+.guide-controls button:disabled { opacity:.4; cursor:default }
+.guide-controls [data-guide-step] { width:16px; height:32px; background:transparent }
+.guide-controls [data-guide-step]::before { content:""; width:6px; height:6px; background:#ccc; border-radius:50% }
+.guide-controls [data-guide-step="2"]::before { background:#111 }
+.guide-controls [data-guide-prev] { margin-right:12px }
+.guide-controls [data-guide-next] { margin-left:12px }
+@media (min-width:960px) {
+  .guide-controls { width:100%; justify-content:center; pointer-events:none }
+  .guide-controls button { pointer-events:auto }
+  .guide-controls :is([data-guide-prev], [data-guide-next]) {
+    position:absolute; top:50%; translate:-50% -50%; margin:0;
+    margin-top:-0.92%; width:clamp(36px, 4.25%, 64px); height:auto; aspect-ratio:1;
+  }
+  .guide-controls [data-guide-prev] { left:84.9% }
+  .guide-controls [data-guide-next] { left:90% }
+}
+@media (max-width:959px) {
+  .guide-controls { top:93.6% }
+  .guide-controls button:not([data-guide-step]) { width:32px; height:32px; font-size:20px }
+}
 .guide-exit { position:absolute;inset:0;pointer-events:none }
 #guide-popup .frame { overflow:hidden }
 
@@ -535,7 +638,9 @@ button:disabled { opacity:.4 }
   padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right));
   height:64px !important; color:white;
 }
-.hero-nav-m.is-nav-floating { color:#5a4530 }
+.hero-nav-m.is-nav-floating {
+  color:color-mix(in srgb, #5a4530 calc(var(--dock-progress, 1) * 100%), white);
+}
 .hero-nav-m > .mobile-menu-button,.hero-nav-m > a.layer {
   position:relative !important; inset:auto !important; height:44px !important;
 }
@@ -548,3 +653,208 @@ button:disabled { opacity:.4 }
 .hero-nav-m > [data-layer="1:850"] > .layer { translate:0 15px }
 .hero-nav-m > [data-layer="1:860"] { --unit:1px;justify-self:end }
 .hero-nav-m > [data-layer="1:860"] > .layer { translate:6px 6px }
+
+:root {
+  --motion-settle: cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .artwork :is([data-layer="1:152"], [data-layer="1:869"]),
+  .offer-tab,
+  .artwork .guide-arrow {
+    transition: translate 260ms var(--motion-settle), scale 180ms var(--motion-settle);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .artwork :is([data-layer="1:152"], [data-layer="1:869"]):hover,
+    .offer-tab:hover,
+    .artwork .guide-arrow:enabled:hover {
+      translate: 0 -2px;
+    }
+  }
+
+  .artwork :is([data-layer="1:152"], [data-layer="1:869"]):active,
+  .offer-tab:active,
+  .artwork .guide-arrow:enabled:active {
+    translate: 0 0;
+    scale: .98;
+    transition-duration: 90ms;
+  }
+
+  .figma-dialog:not(.mobile-nav-dialog)[open] {
+    animation: open-panel 360ms var(--motion-settle);
+  }
+
+  .figma-dialog:not(.mobile-nav-dialog)[open]::backdrop {
+    animation: backdrop-arrive 240ms ease-out;
+  }
+
+  #hero :is(.hero-photo, .hero-photo-m) :is(img, video) {
+    animation: hero-focus 900ms var(--motion-settle) backwards;
+  }
+
+  #hero :is(h1, [data-layer="1:151"], [data-layer="1:868"], a[aria-label="Explore the Kit"]) {
+    animation: story-arrive 620ms var(--motion-settle) backwards;
+  }
+
+  #hero :is([data-layer="1:151"], [data-layer="1:868"]) { animation-delay: 80ms }
+  #hero a[aria-label="Explore the Kit"] { animation-delay: 150ms }
+
+  .story-entering:not(:focus-within) {
+    animation: story-arrive 560ms var(--motion-settle);
+  }
+}
+
+@keyframes hero-focus {
+  from { filter: blur(5px); opacity: .8 }
+  to { filter: blur(0); opacity: 1 }
+}
+
+@keyframes story-arrive {
+  from { opacity: .25; transform: translateY(9px) }
+  to { opacity: 1; transform: translateY(0) }
+}
+
+@keyframes backdrop-arrive {
+  from { opacity: 0 }
+  to { opacity: 1 }
+}
+
+/* Keep all six benefit cards in one track during expansion and collapse. */
+#why-desktop-overview .benefit-track {
+  display:flex;
+  gap:calc(var(--unit) * 30);
+  width:max-content !important;
+}
+.artwork .benefit-track > .benefit-item {
+  position:relative;
+  flex:none;
+  width:calc(var(--unit) * 493);
+  height:100%;
+  overflow:hidden;
+  border-radius:calc(var(--unit) * 20);
+  background:#d2b197;
+}
+.benefit-track .benefit-item.is-expanded { width:calc(var(--unit) * 1442) }
+.benefit-photo {
+  position:absolute; inset:0 0 0 auto;
+  width:calc(var(--unit) * 493); height:100%;
+  object-fit:cover; object-position:50% 32%; pointer-events:none;
+}
+.benefit-item.is-expanded > .benefit-photo { width:calc(var(--unit) * 721) }
+.benefit-item > button.layer { left:auto !important; right:0 }
+.benefit-item > button[inert] { opacity:0 }
+.benefit-item > .benefit-detail { left:auto !important; right:0; opacity:0; pointer-events:none }
+.benefit-item.is-expanded > .benefit-detail { opacity:1; pointer-events:auto }
+
+@media (prefers-reduced-motion:no-preference) {
+  .benefit-track .benefit-item, .benefit-photo { transition:width 500ms ease-in-out }
+  .benefit-item > button.layer, .benefit-item > .benefit-detail { transition:opacity 160ms ease-out }
+}
+
+/* Benefit and article carousel controls reflect the available scroll direction. */
+:is([data-slide^="1:669:"], [data-slide^="1:1170:"], [data-slide^="1:1322:"]) > .layer-fill { background:#cccccc !important }
+:is([data-slide^="1:669:"], [data-slide^="1:1170:"], [data-slide^="1:1322:"]) path { fill:#202020 }
+:is([data-slide^="1:669:"], [data-slide^="1:1170:"], [data-slide^="1:1322:"]):disabled { opacity:1; cursor:default }
+:is([data-slide^="1:669:"], [data-slide^="1:1170:"], [data-slide^="1:1322:"]):disabled > .layer-fill { background:#e5e5e5 !important }
+:is([data-slide^="1:669:"], [data-slide^="1:1170:"], [data-slide^="1:1322:"]):disabled path { fill:#999999 }
+
+.artwork .fan-toggle {
+  position:absolute; inset:0; width:100%; height:100%; z-index:1;
+  border-radius:inherit; background:transparent; cursor:pointer;
+}
+.fan-caption {
+  position:absolute; z-index:2; inset:auto 7% 9%;
+  color:#32251d; opacity:0; pointer-events:none;
+  font:400 calc(var(--unit) * 17)/1.4 Lexend,sans-serif;
+}
+.fan-caption strong { font-size:1.24em }
+.fan-caption p { margin:.4em 0 0 }
+.fan-caption a { color:inherit; text-underline-offset:.15em }
+.is-selected > .fan-caption { opacity:1 }
+.is-selected > .fan-caption a { pointer-events:auto }
+@media (prefers-reduced-motion:no-preference) {
+  .fan-caption { translate:0 5px; transition:opacity 100ms ease, translate 100ms ease }
+  .is-selected > .fan-caption { translate:0 0 }
+}
+
+.featured-product-reviews { padding-block:clamp(40px,6vw,96px) }
+.featured-product-reviews > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); gap:20px }
+.customer-review { margin:0; padding:24px; border-radius:20px; background:#fff8ed; color:#382b22; overflow-wrap:anywhere }
+.customer-review figcaption { display:flex; justify-content:space-between; align-items:baseline; gap:12px }
+.customer-review figcaption span { white-space:nowrap }
+.customer-review blockquote { margin:1em 0; line-height:1.55 }
+
+/* Close icon from Figma 1:1077. The artwork is independent of the hit area. */
+.preview-dialog > button[data-close] {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  font-size: 0;
+}
+:is(button[data-close]:not(.figma-copy), button[aria-label="Close benefit details"])::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(100%, 32px);
+  aspect-ratio: 1;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2216%22%20fill-opacity%3D%22.2%22%2F%3E%3Cpath%20transform%3D%22translate%2811%2011%29%22%20fill%3D%22white%22%20d%3D%22M9.82887%209.00031C10.057%209.22882%2010.057%209.59939%209.82887%209.82863C9.71697%209.93555%209.56998%209.99707%209.41495%2010C9.25991%2010%209.11145%209.93848%209.00176%209.82863L5%205.82112L0.99824%209.82863C0.888542%209.93848%200.740087%2010%200.585053%2010C0.430015%209.99707%200.283016%209.93555%200.171135%209.82863C-0.057045%209.59939%20-0.057045%209.22882%200.171135%209.00031L4.17289%204.99281L0.171135%200.9853C-0.0431348%200.754599%20-0.0372936%200.39502%200.185761%200.171649C0.408816%20-0.051721%200.767894%20-0.0575893%200.998245%200.157002L5.00001%204.16451L9.00176%200.157002C9.23213%20-0.0575752%209.5912%20-0.0517257%209.81425%200.171649C10.0373%200.395025%2010.0432%200.754618%209.82888%200.9853L5.82711%204.99281L9.82887%209.00031Z%22%2F%3E%3C%2Fsvg%3E");
+  pointer-events: none;
+}
+.artwork :is(button[data-close]:not(.figma-copy), button[aria-label="Close benefit details"]) > * {
+  display: none;
+}
+
+@media (max-width:959px) {
+  .mobile-benefit-trigger { border-radius:calc(var(--unit) * 20); overflow:hidden; text-align:left }
+  .mobile-benefit-title {
+    position:absolute; inset:auto 0 0; padding:46px 20px 18px;
+    color:white; background:linear-gradient(transparent,#614738cf);
+    font-size:clamp(18px,5vw,26px); font-weight:600; line-height:1.14;
+  }
+  .mobile-benefit-mark {
+    position:absolute; right:14px; top:14px; width:32px; height:32px;
+    display:grid; place-items:center; border-radius:50%; background:#0005; color:white;
+    font:22px/1 sans-serif;
+  }
+}
+.mobile-benefit-photo { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 32% }
+dialog.benefit-viewer {
+  position:fixed; inset:0; margin:0; padding:0; width:100%; height:100vh; height:100dvh;
+  max-width:none; max-height:none; overflow:hidden; border:0; border-radius:0;
+  background:#41372e; color:white; animation:none; box-shadow:none;
+}
+.benefit-viewer::backdrop { background:transparent; backdrop-filter:none }
+.benefit-viewer > img { position:absolute; inset:0 }
+.benefit-viewer-copy {
+  position:absolute; inset:auto 0 0; max-height:78%; overflow:auto; overscroll-behavior:contain;
+  padding:64px max(22px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));
+  background:linear-gradient(transparent,rgba(30,22,16,.85) 62px); line-height:1.45;
+}
+.benefit-viewer-copy h2 { font-size:clamp(22px,5vw,32px); line-height:1.15; margin:0 }
+.benefit-viewer-copy small { display:block }
+.benefit-viewer-copy blockquote { margin:8px 0 0 }
+.benefit-viewer > button { position:absolute; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); width:44px; height:44px; border:0; padding:0; background:transparent }
+
+.benefit-viewer-copy { bottom:calc(62px + env(safe-area-inset-bottom)); max-height:calc(78% - 62px); padding-bottom:8px }
+.benefit-viewer-pager {
+  position:absolute; inset:auto 0 0; display:flex; align-items:center; justify-content:flex-end;
+  gap:2px; padding:6px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom));
+  background:rgba(30,22,16,.85);
+}
+.benefit-viewer-pager button {
+  position:relative; display:grid; place-items:center; width:44px; height:44px; padding:0;
+  border:0; border-radius:50%; background:transparent; cursor:pointer;
+}
+.benefit-viewer-pager button::before { content:""; position:absolute; width:32px; height:32px; border-radius:50%; background:#ccc }
+.benefit-viewer-pager svg { position:relative; width:7.36px; height:11.03px }
+.benefit-viewer-pager path { fill:#202020 }
+.benefit-viewer-pager button:last-child svg { transform:scaleX(-1) }
+.benefit-viewer-pager button:disabled { cursor:default }
+.benefit-viewer-pager button:disabled::before { background:#e5e5e5 }
+.benefit-viewer-pager button:disabled path { fill:#999 }
+

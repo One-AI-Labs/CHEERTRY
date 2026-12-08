@@ -26,6 +26,15 @@ function selectGuideStage(dialog, stage, open = false, direction = 0) {
   for (const stagePanel of dialog.querySelectorAll('[data-guide-panel]')) {
     stagePanel.hidden = stagePanel !== panel;
   }
+  const controls = dialog.querySelector('.guide-controls');
+  const current = Number(stage);
+  const dots = controls.querySelectorAll('[data-guide-step]');
+  dots.forEach(dot => {
+    if (Number(dot.dataset.guideStep) === current) dot.setAttribute('aria-current', 'step');
+    else dot.removeAttribute('aria-current');
+  });
+  controls.querySelector('[data-guide-prev]').disabled = current === 1;
+  controls.querySelector('[data-guide-next]').disabled = current === dots.length;
   if (open) dialog.showModal();
   dialog.scrollTop = 0;
   if (dialog.open) {
@@ -52,36 +61,93 @@ function moveGuideStage(dialog, offset, animate = false) {
   if (panel) selectGuideStage(dialog, Number(panel.dataset.guidePanel) + offset, false, animate ? offset : 0);
 }
 
-function showWhyDetails(approach, expanded, index = 0) {
+function setupBenefitCards(approach) {
   const overview = approach.querySelector('#why-desktop-overview');
-  const details = approach.querySelector('#why-desktop-expanded');
-  const cards = [...overview.querySelectorAll('.scroll-content > button')];
-  const track = details.querySelector('.scroll-content');
-  const panel = track.querySelector('[data-layer="1:713"]');
-  const close = panel.querySelector('[data-why-view]');
-  if (!expanded) index = Number(details.dataset.selected || 0);
-  overview.hidden = expanded;
-  details.hidden = !expanded;
-  if (!expanded) {
-    cards[index].focus({preventScroll:true});
-    return;
+  const rail = overview.querySelector('.scroll-strip');
+  const track = rail.querySelector('.scroll-content');
+  const template = approach.querySelector('#why-desktop-expanded [data-layer="1:713"]');
+  const headingButton = overview.querySelector('[data-why-view]');
+  const cards = [...track.querySelectorAll(':scope > button')];
+  let selected = -1;
+  let scrollFrame;
+
+  track.classList.add('benefit-track');
+  const items = cards.map((card, index) => {
+    const item = document.createElement('div');
+    item.className = 'layer benefit-item';
+    const panel = template.cloneNode(true);
+    panel.classList.add('benefit-detail');
+    panel.id = 'benefit-detail-' + index;
+    panel.inert = true;
+    panel.setAttribute('aria-hidden', 'true');
+    const photo = card.querySelector('img');
+    photo.removeAttribute('style');
+    photo.className = 'benefit-photo';
+    card.querySelector(':scope > .layer-fill').remove();
+    panel.querySelector('img').remove();
+    panel.querySelector(':scope > .layer-fill').remove();
+    if (index) {
+      const source = approach.querySelectorAll('#why-' + (index + 1) + ' .art-mobile .figma-copy > span');
+      panel.querySelectorAll('.figma-copy > span').forEach((field, i) => {
+        if (source[i]) field.textContent = source[i].textContent;
+      });
+    }
+    card.setAttribute('aria-controls', panel.id);
+    card.setAttribute('aria-expanded', 'false');
+    card.replaceWith(item);
+    item.append(photo, card, panel);
+    return {item, card, panel};
+  });
+
+  function select(index, restoreFocus = false) {
+    const previous = selected;
+    selected = index;
+    items.forEach(({item, card, panel}, i) => {
+      const open = i === index;
+      item.classList.toggle('is-expanded', open);
+      card.inert = open;
+      card.setAttribute('aria-expanded', String(open));
+      panel.inert = !open;
+      panel.setAttribute('aria-hidden', String(!open));
+    });
+    headingButton.setAttribute('aria-expanded', String(index >= 0));
+    if (index >= 0) items[index].panel.querySelector('[data-why-view]').focus({preventScroll:true});
+    else if (restoreFocus && previous >= 0) items[previous].card.focus({preventScroll:true});
+
+    cancelAnimationFrame(scrollFrame);
+    const target = items[index >= 0 ? index : previous];
+    if (!target) return;
+    const start = performance.now();
+    const initial = rail.scrollLeft;
+    function align(now) {
+      const t = preferReducedMotion.matches ? 1 : Math.min(1, (now - start) / 500);
+      rail.scrollLeft = initial + (target.item.offsetLeft - initial) * (t * t * (3 - 2 * t));
+      if (t < 1) scrollFrame = requestAnimationFrame(align);
+    }
+    scrollFrame = requestAnimationFrame(align);
   }
-  details.dataset.selected = index;
-  const source = approach.querySelector('#why-' + (index + 1));
-  const copy = [...source.querySelectorAll('.art-mobile .figma-copy > span')];
-  const fields = [...panel.querySelectorAll('.figma-copy > span')];
-  if (!panel.originalCopy) panel.originalCopy = fields.map(el => el.textContent);
-  fields.forEach((el,i) => { el.textContent = index && copy[i] ? copy[i].textContent : panel.originalCopy[i]; });
-  panel.querySelector('img').src = cards[index].querySelector('img').src;
-  track.replaceChildren(...cards.map((card,i) => {
-    if (i === index) return panel;
-    const tile = card.cloneNode(true);
-    tile.style.left = '0';
-    return tile;
-  }));
-  track.parentElement.scrollLeft = panel.offsetLeft;
-  close.focus({preventScroll:true});
+  for (const type of ['pointerdown', 'wheel']) {
+    rail.addEventListener(type, () => cancelAnimationFrame(scrollFrame), {passive:true});
+  }
+  overview.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const index = cards.indexOf(button);
+    if (button === headingButton) select(selected < 0 ? 0 : -1, true);
+    else if (index >= 0) select(index);
+    else if (button.closest('.benefit-detail')) select(-1, true);
+    else return;
+    event.stopPropagation();
+  });
+  overview.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && selected >= 0) select(-1, true);
+  });
+  return select;
 }
+
+const benefitApproach = document.querySelector('#approach');
+const selectBenefit = benefitApproach?.querySelector('#why-desktop-overview')
+  ? setupBenefitCards(benefitApproach) : null;
 
 document.addEventListener('pointerdown', (event) => {
   suppressGuideClick = false;
@@ -163,21 +229,16 @@ document.addEventListener('click', (event) => {
     dialog?.close();
     return;
   }
-  const whyDesktop = trigger.closest('#why-desktop-overview, #why-desktop-expanded');
-  if (whyDesktop && /^why-[2-6]$/.test(trigger.dataset.open || '')) {
-    showWhyDetails(trigger.closest('#approach'), true, Number(trigger.dataset.open.slice(4)) - 1);
-    return;
-  }
-  if (trigger.dataset.whyView) {
-    showWhyDetails(trigger.closest('#approach'), trigger.dataset.whyView === 'expanded');
-    return;
-  }
   if (trigger.dataset.guideOpen) {
     const popup = trigger.closest('#guide')?.querySelector('#guide-popup');
     if (popup) {
       guideWheel = undefined;
       selectGuideStage(popup, trigger.dataset.guideOpen, true);
     }
+    return;
+  }
+  if (trigger.matches('[data-guide-prev], [data-guide-next]') && dialog) {
+    moveGuideStage(dialog, trigger.hasAttribute('data-guide-next') ? 1 : -1, true);
     return;
   }
   if (trigger.dataset.guideStep && dialog?.id === 'guide-popup') {
@@ -201,8 +262,8 @@ document.addEventListener('click', (event) => {
   if (trigger.dataset.slide) {
     const [prefix, layer, direction] = trigger.dataset.slide.split(':');
     const rail = trigger.closest('.artwork').querySelector(`[data-layer="${prefix}:${layer}"]`);
-    if (rail?.matches('[data-layer="1:1322"]')) {
-      rail.scrollBy({left: Number(direction) * rail.clientWidth, behavior: preferReducedMotion.matches ? 'instant' : 'smooth'});
+    if (mobilePagers.has(rail)) {
+      mobilePagers.get(rail)(Number(direction));
       return;
     }
     const card = rail?.querySelector('.scroll-content > .layer');
@@ -233,10 +294,6 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && event.target.closest('#why-desktop-expanded')) {
-    showWhyDetails(event.target.closest('#approach'), false);
-    return;
-  }
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   const dialog = event.target.closest('#guide-popup[open]');
   if (!dialog) return;
@@ -249,7 +306,7 @@ window.matchMedia('(min-width: 960px)').addEventListener('change', (event) => {
   const why = document.querySelector('#why-1[open]');
   if (why) {
     why.close();
-    showWhyDetails(why.closest('#approach'), true);
+    selectBenefit?.(0);
   }
 });
 
@@ -279,6 +336,8 @@ document.addEventListener('submit', (event) => {
     const enabled = window.matchMedia(query);
     let floating = false;
     let threshold = Infinity;
+    const mobile = nav.classList.contains('hero-nav-m');
+    let previousProgress = -1;
 
     const measure = () => {
       if (floating) return;
@@ -291,6 +350,10 @@ document.addEventListener('submit', (event) => {
       floating = false;
       nav.classList.remove('is-nav-floating');
       nav.style.removeProperty('--unit');
+      if (mobile) {
+        nav.style.removeProperty('--dock-progress');
+        previousProgress = -1;
+      }
       parent.insertBefore(nav, anchor);
       measure();
     };
@@ -310,10 +373,19 @@ document.addEventListener('submit', (event) => {
       } else if (window.scrollY > threshold) {
         lift();
       }
+      if (mobile && floating) {
+        // One header height takes the surface from transparent to solid.
+        const progress = preferReducedMotion.matches ? 1 : Math.min(1, (window.scrollY - threshold) / 64);
+        if (progress !== previousProgress) {
+          nav.style.setProperty('--dock-progress', progress);
+          previousProgress = progress;
+        }
+      }
     };
 
     // update() reads no layout while the state is unchanged, so it can run on every scroll event.
     window.addEventListener('scroll', update, { passive: true });
+    if (mobile) preferReducedMotion.addEventListener('change', update);
     window.addEventListener('resize', () => {
       dock();
       measure();
@@ -430,6 +502,74 @@ document.addEventListener('submit', (event) => {
 })();
 
 document.querySelectorAll('[data-article-url]').forEach(card => {
+  const caption = card.querySelector('.fan-caption');
+  if (caption) {
+    const title = caption.querySelector('strong').textContent;
+    const url = card.dataset.articleUrl;
+    const trigger = document.createElement(url ? 'a' : 'button');
+    trigger.className = 'fan-toggle';
+    trigger.setAttribute('aria-label', title);
+    if (url) trigger.href = url;
+    else trigger.type = 'button';
+    card.prepend(trigger);
+    const group = card.parentElement;
+    const cards = [...group.querySelectorAll(':scope > [data-article-url]')];
+    let resetTimer;
+    function enter() {
+      clearTimeout(resetTimer);
+      card.classList.remove('is-returning');
+      cards.sort((a, b) => a.offsetLeft - b.offsetLeft);
+      const previous = group.querySelector('.is-selected');
+      if (previous && previous !== card) previous.dispatchEvent(new Event('fanleave'));
+      const index = cards.indexOf(card);
+      const widths = cards.map((_, i) => [492, 408, 348][Math.min(Math.abs(i - index), 2)]);
+      const overlap = 90;
+      const span = widths.reduce((sum, width) => sum + width, 0) - overlap * (cards.length - 1);
+      const unit = group.closest('.artwork').clientWidth / 1920;
+      let left = (2058 - span) / 2;
+      cards.forEach((other, i) => {
+        const distance = Math.abs(i - index);
+        const width = widths[i];
+        const angle = Math.sign(i - index) * Math.min(distance * 4, 10);
+        const radians = angle * Math.PI / 180;
+        const matrix = new DOMMatrix(other.style.transform || undefined);
+        const baseAngle = Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+        const top = [65, 155, 220, 245, 260][distance];
+        other.dataset.fanSize = distance === 0 ? 'large' : distance === 1 ? 'medium' : 'small';
+        other.style.setProperty('--fan-dx', left + (1 - Math.cos(radians)) * width / 2 - other.offsetLeft / unit);
+        other.style.setProperty('--fan-dy', top - Math.sin(radians) * width / 2 - other.offsetTop / unit);
+        other.style.setProperty('--fan-turn', (angle - baseAngle) + 'deg');
+        left += width - overlap;
+      });
+      card.classList.add('is-selected');
+    }
+    function leave() {
+      if (!card.classList.contains('is-selected')) return;
+      card.classList.remove('is-selected');
+      for (const other of cards) {
+        delete other.dataset.fanSize;
+      }
+      if (preferReducedMotion.matches) return;
+      card.classList.add('is-returning');
+      resetTimer = setTimeout(() => card.classList.remove('is-returning'), 250);
+    }
+    // A moving card can generate boundary events under a stationary pointer.
+    // Change selection on actual pointer movement within the fan instead.
+    group.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return;
+      const hovered = event.target.closest('[data-article-url]');
+      if (hovered === card) {
+        if (!card.classList.contains('is-selected')) enter();
+      } else if (!hovered || card.classList.contains('is-selected')) leave();
+    });
+    card.addEventListener('fanleave', leave);
+    group.addEventListener('pointerleave', leave);
+    trigger.addEventListener('focus', () => { if (trigger.matches(':focus-visible')) enter(); });
+    trigger.addEventListener('blur', leave);
+    trigger.addEventListener('keydown', event => { if (event.key === 'Escape') leave(); });
+    if (!url) trigger.addEventListener('click', enter);
+    return;
+  }
   if (!card.dataset.articleUrl) return;
   const link = document.createElement('a');
   link.className = 'article-link';
@@ -490,16 +630,246 @@ for (const popup of document.querySelectorAll('.why-popup')) {
     button.disabled = (index === 1 && button.dataset.phase.endsWith('-1')) || (index === 6 && button.dataset.phase.endsWith(':1'));
   }
 }
-const blogRail = document.querySelector('[data-layer="1:1322"]');
-if (blogRail) {
-  const arrows = [...document.querySelectorAll('[data-slide^="1:1322:"]')];
-  const update = () => arrows.forEach(button => {
-    button.disabled = button.dataset.slide.endsWith('-1') ? blogRail.scrollLeft < 2 : blogRail.scrollLeft >= blogRail.scrollWidth - blogRail.clientWidth - 2;
+const mobilePagers = new WeakMap();
+
+function setupMobilePager(rail) {
+  let frame;
+  let targetPage = null;
+  let drag;
+  let suppressClick = false;
+  const page = () => Math.round(rail.scrollLeft / rail.clientWidth);
+
+  function settle(index) {
+    cancelAnimationFrame(frame);
+    const start = rail.scrollLeft;
+    const end = Math.max(0, Math.min(index * rail.clientWidth, rail.scrollWidth - rail.clientWidth));
+    const began = performance.now();
+    targetPage = Math.round(end / rail.clientWidth);
+    rail.style.scrollSnapType = 'none';
+    function tick(now) {
+      const t = preferReducedMotion.matches ? 1 : Math.min(1, (now - began) / 150);
+      rail.scrollLeft = end + (start - end) * (1 - t) ** 3;
+      if (t < 1) frame = requestAnimationFrame(tick);
+      else {
+        targetPage = null;
+        rail.style.removeProperty('scroll-snap-type');
+      }
+    }
+    tick(began);
+  }
+
+  rail.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch' || !event.isPrimary) return;
+    cancelAnimationFrame(frame);
+    targetPage = null;
+    suppressClick = false;
+    drag = {id:event.pointerId, x:event.clientX, y:event.clientY, left:rail.scrollLeft, page:page(), moved:false};
   });
-  blogRail.addEventListener('scroll',update,{passive:true});
-  new ResizeObserver(update).observe(blogRail);
+  rail.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.id) return;
+    const dx = drag.x - event.clientX;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 7 || Math.abs(dx) <= Math.abs(drag.y - event.clientY)) return;
+      drag.moved = true;
+      rail.style.scrollSnapType = 'none';
+      rail.setPointerCapture(event.pointerId);
+    }
+    rail.scrollLeft = drag.left + dx;
+  });
+  function release(event) {
+    if (event.pointerId !== drag?.id) return;
+    const dx = drag.x - event.clientX;
+    if (drag.moved) {
+      suppressClick = true;
+      const advance = event.type === 'pointerup' && Math.abs(dx) > rail.clientWidth * .12;
+      settle(drag.page + (advance ? Math.sign(dx) : 0));
+    } else if (rail.style.scrollSnapType === 'none') settle(page());
+    drag = null;
+  }
+  rail.addEventListener('pointerup', release);
+  rail.addEventListener('pointercancel', release);
+  rail.addEventListener('click', event => {
+    if (suppressClick && event.detail) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressClick = false;
+    }
+  }, true);
+  mobilePagers.set(rail, direction => settle((targetPage ?? page()) + direction));
+}
+
+for (const layer of ['1:669', '1:1170', '1:1322']) {
+  const rail = document.querySelector(`[data-layer="${layer}"]`);
+  if (!rail) continue;
+  if (layer !== '1:669') setupMobilePager(rail);
+  const arrows = document.querySelectorAll(`[data-slide^="${layer}:"]`);
+  const update = () => {
+    const remaining = rail.scrollWidth - rail.clientWidth - rail.scrollLeft;
+    for (const arrow of arrows) {
+      arrow.disabled = arrow.dataset.slide.endsWith(':-1') ? rail.scrollLeft <= 1 : remaining <= 1;
+    }
+  };
+  update();
+  rail.addEventListener('scroll', update, {passive:true});
+  const observer = new ResizeObserver(update);
+  observer.observe(rail);
+  const track = rail.querySelector('.scroll-content');
+  if (track) observer.observe(track);
 }
 
 document.querySelector('.offer-dismiss')?.addEventListener('click', event => {
   event.currentTarget.closest('.offer-float').hidden = true;
 });
+
+// Reveal each storefront heading and call to action once, as it enters view.
+if ('IntersectionObserver' in window && !preferReducedMotion.matches) {
+  const entranceObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entranceObserver.unobserve(entry.target);
+      entry.target.classList.add('story-entering');
+    }
+  });
+
+  const storyElements = [
+    '.figma-section:not(#hero) h2',
+    '#kit a.action',
+    '#advice a.action[href="#reading"]',
+    '#approach button[data-open]'
+  ];
+  document.querySelectorAll(storyElements.join(',')).forEach(element => {
+    if (!element.closest('dialog')) entranceObserver.observe(element);
+  });
+}
+
+function setupMobileBenefitCards(rail) {
+  const heading = rail.closest('.artwork').querySelector('[data-open="why-1"]');
+  const viewer = document.createElement('dialog');
+  viewer.id = 'mobile-benefit-viewer';
+  viewer.className = 'benefit-viewer';
+  const content = document.createElement('div');
+  content.className = 'benefit-viewer-copy';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.dataset.close = '';
+  close.setAttribute('aria-label', 'Close benefit details');
+  const pager = document.createElement('nav');
+  pager.className = 'benefit-viewer-pager';
+  pager.setAttribute('aria-label', 'Benefit cards');
+  const buttons = [...rail.querySelectorAll('.scroll-content > button')];
+  const pages = [];
+  let current = -1;
+  const arrows = [-1, 1].map(direction => {
+    const original = rail.closest('.artwork').querySelector(`[data-slide="1:1170:${direction}"]`);
+    const arrow = document.createElement('button');
+    arrow.type = 'button';
+    arrow.setAttribute('aria-label', original.getAttribute('aria-label'));
+    arrow.append(original.querySelector('svg').cloneNode(true));
+    arrow.addEventListener('click', () => pages[current + direction]?.());
+    pager.append(arrow);
+    return arrow;
+  });
+  viewer.append(content, pager, close);
+  document.body.append(viewer);
+  let active;
+  let motion;
+
+  function cardClip() {
+    const rect = active.button.getBoundingClientRect();
+    const bounds = viewer.getBoundingClientRect();
+    return `inset(${rect.top - bounds.top}px ${bounds.right - rect.right}px ${bounds.bottom - rect.bottom}px ${rect.left - bounds.left}px round 20px)`;
+  }
+  const full = 'inset(0px 0px 0px 0px round 0px)';
+  const timing = {duration:420, easing:'cubic-bezier(.22,.68,.2,1)'};
+
+  function dismiss() {
+    if (!viewer.open) return;
+    if (preferReducedMotion.matches) return viewer.close();
+    const from = getComputedStyle(viewer).clipPath;
+    motion?.cancel();
+    motion = viewer.animate([{clipPath:from === 'none' ? full : from}, {clipPath:cardClip()}], timing);
+    motion.onfinish = () => viewer.close();
+  }
+  close.addEventListener('click', event => { event.stopPropagation(); dismiss(); });
+  viewer.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
+  viewer.addEventListener('close', () => {
+    motion?.cancel();
+    motion = null;
+    if (!active) return;
+    active.button.prepend(active.photo);
+    active.button.setAttribute('aria-expanded', 'false');
+    active.opener.focus({preventScroll:true});
+    active = null;
+  });
+  matchMedia('(min-width:960px)').addEventListener('change', e => {
+    if (e.matches && viewer.open) viewer.close();
+  });
+
+  for (const [index, button] of buttons.entries()) {
+    const source = document.getElementById(button.dataset.open);
+    const fields = [...source.querySelectorAll('.art-mobile .figma-copy > span')];
+    const title = fields[0].textContent.trim();
+    const photo = button.querySelector('img');
+    photo.removeAttribute('style');
+    photo.className = 'mobile-benefit-photo';
+    const label = document.createElement('span');
+    label.className = 'mobile-benefit-title';
+    label.textContent = title;
+    const mark = document.createElement('span');
+    mark.className = 'mobile-benefit-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = '+';
+    button.replaceChildren(photo, label, mark);
+    button.removeAttribute('data-open');
+    button.classList.add('mobile-benefit-trigger');
+    button.setAttribute('aria-label', title);
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-controls', viewer.id);
+    button.setAttribute('aria-expanded', 'false');
+    function open(opener) {
+      const previousIndex = current;
+      const switching = viewer.open;
+      if (switching) {
+        motion?.cancel();
+        active.button.prepend(active.photo);
+        active.button.setAttribute('aria-expanded', 'false');
+        rail.scrollTo({left:index * rail.clientWidth, behavior:'instant'});
+      }
+      current = index;
+      arrows[0].disabled = index === 0;
+      arrows[1].disabled = index === buttons.length - 1;
+      active = {button, photo, opener};
+      content.replaceChildren(...fields.map((field, i) => {
+        const element = document.createElement(['h2','p','strong','small','blockquote'][i] || 'p');
+        element.textContent = field.textContent;
+        return element;
+      }));
+      viewer.setAttribute('aria-label', title);
+      viewer.prepend(photo);
+      button.setAttribute('aria-expanded', 'true');
+      content.scrollTop = 0;
+      if (switching) {
+        if (!preferReducedMotion.matches) {
+          photo.animate([{translate:(index > previousIndex ? '14px' : '-14px') + ' 0'}, {translate:'0 0'}], {duration:220, easing:'ease-out'});
+        }
+        if (document.activeElement === document.body || arrows.includes(document.activeElement) && document.activeElement.disabled) {
+          arrows[index === 0 ? 1 : 0].focus({preventScroll:true});
+        }
+        return;
+      }
+      viewer.showModal();
+      close.focus({preventScroll:true});
+      if (!preferReducedMotion.matches) motion = viewer.animate([{clipPath:cardClip()}, {clipPath:full}], timing);
+    }
+    pages.push(() => open(button));
+    button.addEventListener('click', () => open(button));
+    if (source.id === 'why-1') {
+      heading.removeAttribute('data-open');
+      heading.setAttribute('aria-controls', viewer.id);
+      heading.addEventListener('click', () => { rail.scrollLeft = 0; open(heading); });
+    }
+  }
+}
+
+const mobileBenefitRail = document.querySelector('[data-layer="1:1170"]');
+if (mobileBenefitRail) setupMobileBenefitCards(mobileBenefitRail);
