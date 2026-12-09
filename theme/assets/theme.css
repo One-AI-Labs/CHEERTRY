@@ -897,3 +897,32 @@ dialog.benefit-viewer {
 .benefit-viewer-pager button:disabled::before { background:#e5e5e5 }
 .benefit-viewer-pager button:disabled path { fill:#999 }
 
+
+/* Customer account entry */
+dialog.cheer-account {
+  color:#30261f; padding:0; border:0; border-radius:clamp(20px,2.2vw,32px);
+  max-height:92dvh; max-width:94vw; overflow:auto;
+}
+#account-preview.cheer-account { background:#d2b197; width:min(1100px,94vw) }
+.cheer-account::backdrop { background:rgb(36 29 24 / .45); backdrop-filter:blur(8px) }
+.account-layout { display:grid; grid-template-columns:44% 1fr; padding:clamp(12px,1.3vw,20px) }
+.account-photo { width:100%; height:100%; min-height:390px; max-height:68dvh; object-fit:cover; border-radius:22px }
+.account-content { align-self:center; margin:auto; width:min(82%,390px); padding:52px 0; text-align:center }
+.account-content > svg { width:56px; height:auto; margin-bottom:16px }
+.account-content h2 { font-size:clamp(26px,3vw,42px); line-height:1.12; text-wrap:balance }
+.account-content p { margin:12px 0 0; line-height:1.45 }
+.account-content form { margin-top:24px }
+.account-content label { display:block; text-align:left; font-size:14px; font-weight:600; margin:0 0 6px 12px }
+.account-content input[type=email], .account-content button { width:100%; min-height:46px; border-radius:999px; padding:10px 18px; font:inherit }
+.account-content input[type=email] { border:1px solid #96755e; background:#fff8ef; color:#30261f }
+.account-content button { margin-top:12px; border:0; background:white; color:#433125; font-weight:650; cursor:pointer }
+.account-content button:is(:hover,:focus-visible) { background:#ffce47 }
+#account-help { font-size:14px }
+.account-close { position:absolute; z-index:1; right:20px; top:20px; border:0; background:transparent; border-radius:50%; padding:0; cursor:pointer }
+@media (max-width:959px) {
+  #account-preview.cheer-account { width:min(390px,90vw) }
+  .account-layout { display:block; padding:0 }
+  .account-photo { display:none }
+  .account-content { width:auto; padding:54px 20px 40px }
+  .account-close { top:10px; right:10px }
+}

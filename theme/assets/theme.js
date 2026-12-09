@@ -249,11 +249,7 @@ document.addEventListener('click', (event) => {
   if (trigger.dataset.open) {
     const destination = document.getElementById(trigger.dataset.open);
     if (destination && destination !== dialog) {
-      if (destination.id === 'account-password') {
-        const email = dialog?.querySelector('.art-mobile input[type=email]');
-        if (email && !email.reportValidity()) return;
-        if (email) destination.querySelector('input[type=hidden][name="customer[email]"]').value = email.value;
-      }
+      event.preventDefault();
       dialog?.close();
       destination.showModal();
     }
@@ -320,7 +316,9 @@ document.addEventListener('submit', (event) => {
   }
   if (form.hasAttribute('data-preview-form')) {
     event.preventDefault();
-    form.querySelector('.signup-feedback').textContent = 'Preview. Registration is available on the Shopify store.';
+    form.querySelector('.signup-feedback').textContent = form.closest('#account-preview')
+      ? 'Demo only. Email verification takes place on the Shopify store.'
+      : 'Preview. Registration is available on the Shopify store.';
   }
 });
 

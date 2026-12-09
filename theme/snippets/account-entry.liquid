@@ -1,0 +1,25 @@
+<dialog id="account-preview" class="cheer-account" aria-labelledby="account-heading">
+  <button class="account-close" type="button" data-close aria-label="Close"></button>
+  <div class="account-layout">
+    <img class="account-photo" src="{{ 'figma-cca8547d9b42.webp' | asset_url }}" alt="" width="685" height="715" loading="lazy">
+    <div class="account-content">
+      <svg aria-hidden="true" width="78" height="65" viewBox="0 0 78 65" preserveAspectRatio="none"><path d="M75.8044 6.38446L75.7646 6.38446C74.1797 5.94337 72.547 6.89773 72.117 8.49367L71.9656 9.06308C71.8223 9.61644 71.2568 9.94526 70.7073 9.79288C70.1577 9.64852 69.8392 9.07912 69.9825 8.53377L70.1338 7.95635C70.5559 6.3604 69.6162 4.71634 68.0233 4.29129C66.4384 3.85822 64.8057 4.81258 64.3756 6.40852L64.2243 6.98595C64.081 7.53129 63.5235 7.85209 62.9819 7.70773C62.9739 7.70773 62.966 7.70773 62.95 7.70773C62.4085 7.56337 62.0899 7.00199 62.2332 6.45664L62.3925 5.86318C62.8146 4.26723 61.8669 2.63119 60.282 2.19812C58.6971 1.77307 57.0644 2.71941 56.6343 4.31535L56.483 4.88476C56.3317 5.43812 55.7662 5.76694 55.2167 5.61456C54.6672 5.46218 54.3406 4.89278 54.484 4.33941L54.6353 3.77802C55.0574 2.18208 54.1176 0.538022 52.5327 0.104952L52.5088 0.104952C50.9239 -0.328117 49.2912 0.61822 48.8612 2.22218L47.1409 8.67813C45.9542 13.1211 45.3569 17.7084 45.3569 22.3118L45.3569 23.0897C45.3569 26.2495 43.2543 29.2008 40.1562 29.7542C36.1501 30.4679 32.6458 27.3723 32.6458 23.4586C32.6458 23.4586 32.6458 24.3809 32.6458 21.0447C32.6458 17.3074 32.16 13.5702 31.2043 9.9613L29.1495 2.2302C28.7274 0.634258 27.0947 -0.320099 25.5019 0.112971L25.478 0.112971C23.8931 0.546041 22.9453 2.1901 23.3754 3.79406L23.5267 4.35545C23.678 4.90882 23.3435 5.47822 22.794 5.6306C22.2445 5.78298 21.679 5.45416 21.5277 4.9008L21.3764 4.33139C20.9463 2.73545 19.3216 1.78911 17.7287 2.21416C16.1438 2.63921 15.204 4.27525 15.6182 5.87922L15.7774 6.47268C15.9208 7.01803 15.6022 7.57941 15.0607 7.72377C15.0527 7.72377 15.0447 7.72377 15.0288 7.72377C14.4872 7.86813 13.9297 7.54733 13.7864 7.00199L13.635 6.42456C13.2129 4.82862 11.5803 3.87426 9.9874 4.30733C8.4025 4.7404 7.46271 6.37644 7.87686 7.97239L8.02818 8.54981C8.17153 9.10318 7.845 9.66456 7.30342 9.80892C6.75389 9.95328 6.19638 9.63249 6.04506 9.07912L5.89374 8.50971C5.47163 6.91377 3.83895 5.95941 2.24609 6.39248L2.20627 6.39248C0.621372 6.83357 -0.326382 8.47763 0.103691 10.0736L0.868265 12.9607C1.82398 16.5616 2.3098 20.2668 2.3098 23.9879L2.3098 27.8214C2.3098 44.5828 13.3244 59.66 29.4601 63.7822C53.7831 69.9976 75.685 51.56 75.685 28.062L75.685 22.5444C75.685 19.7856 76.0434 17.0428 76.7522 14.3722L77.899 10.0656C78.3211 8.46961 77.3814 6.82555 75.7965 6.39248L75.8044 6.38446Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
+      <h2 id="account-heading">Your Cheertry account</h2>
+      <p>Sign in or create an account with your email.</p>
+      {% assign login_route = routes.storefront_login_url | split: '?' %}
+      <form action="{{ login_route.first | escape }}" method="get">
+        {% if login_route.size > 1 %}
+          {% assign login_params = login_route.last | split: '&' %}
+          {% for param in login_params %}
+            {% assign pair = param | split: '=' %}
+            <input type="hidden" name="{{ pair.first | url_decode | escape }}" value="{{ pair[1] | url_decode | escape }}">
+          {% endfor %}
+        {% endif %}
+        <label for="account-email">Email address</label>
+        <input id="account-email" type="email" name="login_hint" autocomplete="email" autocapitalize="none" spellcheck="false" required placeholder="you@example.com" aria-describedby="account-help">
+        <button type="submit">Continue with email</button>
+        <p id="account-help">Verify your email on Shopify with a one-time code.</p>
+      </form>
+    </div>
+  </div>
+</dialog>
