@@ -110,10 +110,43 @@ body:has(dialog[open]) { overflow: hidden }
 .artwork .scroll-strip::-webkit-scrollbar { display:none }
 .artwork .signup-feedback { position:absolute; z-index:5; right:4%; top:2%; color:#34291c; background:#fff2de; border-radius:12px }
 .artwork .signup-feedback:not(:empty) { padding:0 1rem }
+.art-desktop .desktop-cta {
+  width:calc(var(--unit) * var(--cta-width));
+  height:calc(var(--unit) * 63);
+  border-radius:999px;
+}
+.art-desktop .desktop-cta > .figma-copy {
+  inset:0;
+  justify-content:center;
+  text-align:center;
+  text-transform:capitalize;
+  color:white;
+  font-size:calc(var(--unit) * 28);
+  font-weight:500;
+  line-height:1.25;
+}
+.art-mobile .mobile-section-cta {
+  left:50%;
+  translate:-50% 0;
+  width:calc(var(--unit) * var(--cta-width));
+  height:calc(var(--unit) * 38);
+  border-radius:999px;
+}
+.art-mobile .mobile-section-cta--start { left:calc(var(--unit) * 20); translate:none; text-transform:capitalize }
+.art-mobile .mobile-section-cta > .figma-copy {
+  inset:0;
+  justify-content:center;
+  text-align:center;
+  color:white;
+  font-size:calc(var(--unit) * 14);
+  line-height:1.25;
+}
 .art-mobile { display:none }
 .figma-dialog { width:min(1440px,95vw); max-width:95vw; padding:0; }
 .figma-dialog:has(.preview-dialog):not(:has(.artwork)) { width:min(800px,94vw) }
-.figma-dialog:has(#offer-signup-desktop) { width:min(1120px,95vw) }
+@media (min-width:960px) {
+  #offer { width:min(1120px,95vw) }
+}
 #offer, #account-preview, #account-password { background:transparent }
 .figma-dialog.guide-popup {
   width: min(78.90625vw, calc(92dvh * 1515 / 1196), 1515px);
@@ -130,16 +163,10 @@ body:has(dialog[open]) { overflow: hidden }
 }
 .guide-popup [data-guide-title]:focus { outline: none }
 .guide-popup .guide-ordinal { color: #ffc926 }
-.guide-popup [data-guide-step]:disabled { cursor: default; filter: none }
 @media (any-pointer: fine) {
   .guide-popup [data-guide-panel] { cursor: grab }
   .guide-popup .figma-copy { cursor: text }
   .guide-popup.is-guide-dragging [data-guide-panel] { cursor: grabbing }
-}
-.guide-popup .art-desktop [data-guide-step]::after {
-  content: "";
-  position: absolute;
-  inset: calc(var(--unit) * -4);
 }
 @media (prefers-reduced-motion: reduce) {
   .guide-popup[open] { animation: none }
@@ -155,12 +182,13 @@ body:has(dialog[open]) { overflow: hidden }
    brown square the global focus style would draw around a 32px glyph. */
 #hero .hero-nav-m :is(a,button):focus-visible { outline:2px solid rgb(255 255 255 / .92); outline-offset:3px; border-radius:999px }
 #hero .hero-nav-m.is-nav-floating :is(a,button):focus-visible { outline-color:#5a4530 }
-/* Keep the mobile menu at the top-right safe area and slide it in from the right. */
+/* The menu enters from the same side as its trigger. */
 #mobile-navigation {
   position:fixed;
   inset:auto;
   top:max(8px, env(safe-area-inset-top));
-  right:max(8px, env(safe-area-inset-right));
+  --menu-inset:max(8px, env(safe-area-inset-left));
+  left:var(--menu-inset);
   margin:0;
   width:max-content;
   max-width:min(320px, calc(100vw - 20px));
@@ -176,8 +204,8 @@ body:has(dialog[open]) { overflow: hidden }
   animation:none;
   transition:opacity .16s ease, transform .26s cubic-bezier(.22,.75,.25,1), overlay .26s allow-discrete, display .26s allow-discrete;
 }
-#mobile-navigation:not([open]) { opacity:0; transform:translateX(calc(100% + max(8px, env(safe-area-inset-right)))) }
-@starting-style { #mobile-navigation[open] { opacity:0; transform:translateX(calc(100% + max(8px, env(safe-area-inset-right)))) } }
+#mobile-navigation:not([open]) { opacity:0; transform:translateX(calc(-100% - var(--menu-inset))) }
+@starting-style { #mobile-navigation[open] { opacity:0; transform:translateX(calc(-100% - var(--menu-inset))) } }
 #mobile-navigation::backdrop {
   background:rgb(28 22 17 / .28);
   -webkit-backdrop-filter:blur(14px);
@@ -225,6 +253,10 @@ body:has(dialog[open]) { overflow: hidden }
   .art-desktop { display:none }
   .art-mobile { display:block }
   .figma-dialog { width:min(450px,96vw); }
+  #offer {
+    width:min(322px, calc(100vw * 322 / 402));
+    border-radius:min(20px, calc(100vw * 20 / 402));
+  }
   .figma-dialog.guide-popup {
     --guide-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     width: min(100%, 450px, calc(var(--guide-height) * 402 / 874));
@@ -247,19 +279,24 @@ body:has(dialog[open]) { overflow: hidden }
   #account-preview { width:min(390px,94vw) }
 }
 
-/* Hero: the photo fills the first screen exactly like the reference artwork. */
+/* Hero: keep the Figma artboard ratio so the whole first screen — photo included —
+   scales with --unit just like every other section. A 100dvh override used to pin the
+   height to the viewport, which cropped the photo instead of scaling it. */
 #hero { background:#fff }
-#hero .hero-canvas,
-#hero .hero-canvas-m {
-  aspect-ratio:auto;
-  height:100vh;
-  height:100dvh;
-  min-height:0;
-}
 #hero .hero-frame { height:100% }
-@media (max-width:959px) {
-  #hero .hero-canvas-m { min-height:0 }
+#hero .hero-photo-m > :is(img,video) {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 40%;
 }
+@media (max-width:959px) {
+  /* Suppress the elastic stretch at the page boundary during a touch drag. */
+  html:has(.hero-canvas-m) { overscroll-behavior-y:none }
+}
+
 
 /* Trust bar: sits below the first screen, exactly as in Figma (5 badges). */
 #hero .hero-trustbar { position:absolute; overflow:hidden }
@@ -407,17 +444,22 @@ body:has(dialog[open]) { overflow: hidden }
 .artwork .why-mark::after { rotate:90deg }
 
 /* Figma 1:787 and its mobile counterpart. */
+#club { --club-field-ink:#624832 }
 #club .artwork { --club-type:28; --club-weight:400; --club-inset:30 }
-#club .art-mobile { --club-type:12; --club-weight:600; --club-inset:20 }
+#club .art-mobile {
+  --club-type:12; --club-weight:600; --club-inset:20;
+  --club-placeholder:#ddc4b1; --club-email-fill:rgb(255 255 255 / .5);
+}
 #club :is(select[data-date-part], input[type=email]) {
-  appearance:none; border:0; background:white; color:#514135;
+  appearance:none; border:0; background:rgb(255 255 255 / .5); color:var(--club-field-ink); opacity:1 !important;
   padding:0 calc(var(--unit) * var(--club-inset));
   font:var(--club-weight) calc(var(--unit) * var(--club-type))/1.3 Lexend, sans-serif;
   transition:opacity .16s ease;
 }
+#club input[type=email] { background:var(--club-email-fill, #f4e6da) }
 #club select[data-date-part] { cursor:pointer }
 #club select:has(option[value=""]:checked), #club input[type=email]::placeholder {
-  color:rgb(210 177 151 / .5);
+  color:var(--club-placeholder, var(--club-field-ink)); opacity:1;
 }
 #club :is(select[data-date-part],input[type=email]):focus-visible {
   opacity:1 !important; outline:2px solid #72532e; outline-offset:2px;
@@ -463,10 +505,10 @@ body:has(dialog[open]) { overflow: hidden }
 #hero .hero-photo-wrap { border-radius:calc(var(--unit) * 40); overflow:hidden }
 #hero .hero-photo > [data-layer="1:148"] { border-radius:inherit }
 
-#club .choices { position:absolute; cursor:pointer; font:var(--club-weight) calc(var(--unit) * var(--club-type))/1.3 Lexend,sans-serif; color:#514135 }
+#club .choices { position:absolute; cursor:pointer; font:var(--club-weight) calc(var(--unit) * var(--club-type))/1.3 Lexend,sans-serif; color:var(--club-field-ink) }
 #club .choices select { display:none }
 #club .choices__inner { height:100%; border-radius:999px; background:rgb(255 255 255 / .5); display:flex; align-items:center; padding-inline:calc(var(--unit) * var(--club-inset)) }
-#club .choices__inner .choices__placeholder { color:#ae8c72 }
+#club .choices__inner .choices__placeholder { color:var(--club-placeholder, var(--club-field-ink)); opacity:1 }
 #club .choices:focus-visible { outline:2px solid #72532e; outline-offset:2px; border-radius:999px }
 #club .choices.is-open { z-index:5 }
 #club .choices__list--dropdown { display:none; z-index:10; border-radius:18px; border:1px solid #dbc4b0; background:#fffaf4; box-shadow:0 8px 24px #38261526; padding:5px; overflow:hidden; font:400 16px/1.4 Lexend,sans-serif }
@@ -539,7 +581,10 @@ body:has(dialog[open]) { overflow: hidden }
 #offer :is([data-layer="1:372"],[data-layer="1:937"]) { left:0 !important;width:100% !important;text-align:center !important }
 #reviews[data-layout="quotes"] > .artwork { display:none }
 #guide-popup { touch-action:pan-y }
-#guide-popup :is([data-layer="1:598"],[data-layer="1:640"]) { top:calc(var(--unit) * 97.5) !important }
+#guide-popup .art-desktop {
+  --guide-heading-top:calc(var(--unit) * 97.5);
+  --guide-gallery-top:calc(var(--unit) * 397.5);
+}
 #guide-popup :is([data-layer="1:629"],[data-layer="1:657"]) { top:calc(var(--unit) * 1088.5) !important }
 #guide-popup [data-layer="1:1078"] { top:calc(var(--unit) * 169) !important }
 .guide-arrow { position:absolute;bottom:5%;width:36px;height:36px;border:0;border-radius:50%;color:white;background:#62574f;cursor:pointer;font:24px/1 sans-serif }
@@ -570,35 +615,61 @@ button:disabled { opacity:.4 }
 @media (prefers-reduced-motion:reduce) {
   #advice .art-desktop [data-article-url] { transition:none }
 }
-/* Each mobile card occupies one scroll page at the current rail width. */
-:is([data-layer="1:1170"], [data-layer="1:1322"]) {
+[data-layer="1:1170"] {
   touch-action:pan-y pinch-zoom;
   scroll-snap-type:x mandatory;
   overscroll-behavior-x:contain;
 }
-:is([data-layer="1:1170"], [data-layer="1:1322"]) .scroll-content {
-  display:grid;
-  grid-auto-flow:column;
-  grid-auto-columns:calc(100% / var(--page-count));
-  justify-items:center;
-  width:calc(100% * var(--page-count)) !important;
+[data-layer="1:1170"] .scroll-content {
+  display:flex;
+  gap:calc(var(--unit) * 6);
+  width:max-content !important;
+  padding-right:calc(var(--unit) * 58);
 }
-:is([data-layer="1:1170"], [data-layer="1:1322"]) .scroll-content > .layer {
+[data-layer="1:1170"] .scroll-content > .layer {
   position:relative;
   left:auto !important;
-  scroll-snap-align:center;
+  flex:none;
+  scroll-snap-align:start;
   scroll-snap-stop:always;
 }
-/* Include the trailing half-gutter in the scrollable width of the final page. */
-[data-layer="1:1170"] { --page-count:6 }
-[data-layer="1:1322"] { --page-count:3 }
-[data-layer="1:1322"] [data-article-url] .figma-copy {
-  width:100% !important;
-  text-align:center !important;
+#advice .art-mobile { aspect-ratio:auto }
+#advice .art-mobile > .frame {
+  position:relative; height:auto !important; padding-block:calc(var(--unit) * 246) calc(var(--unit) * 120);
 }
-[data-layer="1:1322"] [data-article-url] img {inset:0 !important;width:100% !important;height:100% !important;object-fit:cover !important}
-#club .choices__inner .choices__placeholder,#club input[type=email]::placeholder {color:#674d3b}
-#club input[type=email] {opacity:1 !important;background:#f4e6da}
+#advice [data-layer="1:1343"] { top:auto !important; bottom:calc(var(--unit) * 40) }
+.advice-carousel { margin-inline-start:calc(var(--unit) * 20) }
+.advice-rail {
+  --article-width:75cqw;
+  position:relative; display:flex; gap:24px; margin:0; padding:0;
+  list-style:none; overflow-x:auto; overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory; scrollbar-width:none;
+}
+.advice-rail::-webkit-scrollbar { display:none }
+.advice-rail > li {
+  position:relative; flex:0 0 var(--article-width); min-width:0;
+  scroll-snap-align:start; scroll-snap-stop:always;
+}
+.advice-rail > li:last-child { margin-inline-end:calc(100% - var(--article-width)) }
+.advice-rail img {
+  width:100%; height:calc(var(--unit) * 324); object-fit:cover; border-radius:calc(var(--unit) * 20);
+}
+.advice-rail h3 { margin:16px 0 6px; font-size:18px; font-weight:600 }
+.advice-rail p { font-size:14px; line-height:1.4; color:rgb(0 0 0 / .7) }
+.advice-pagination {
+  display:flex; justify-content:flex-end; gap:calc(var(--unit) * 14);
+  margin:calc(var(--unit) * 40) calc(var(--unit) * 20) 0 0;
+}
+.advice-pagination[hidden] { display:none }
+.artwork .advice-pagination button {
+  position:relative; display:grid; place-items:center;
+  width:calc(var(--unit) * 32); aspect-ratio:1; border-radius:50%;
+  background:rgb(0 0 0 / .2); color:#000;
+}
+.advice-pagination button:disabled { opacity:1; background:rgb(0 0 0 / .1); color:rgb(0 0 0 / .4); cursor:default }
+.artwork .advice-pagination svg { position:static; width:23%; height:34.5% }
+.advice-pagination [data-article-next] svg { transform:scaleX(-1) }
+
 @media (prefers-reduced-motion:no-preference) {
   #why-desktop-expanded [data-layer="1:724"] img {
     height:110% !important;
@@ -615,27 +686,25 @@ button:disabled { opacity:.4 }
 }
 .guide-controls button {
   display:grid; place-items:center; padding:0; border:0; cursor:pointer;
-  background:#655b54; color:white; border-radius:50%; width:44px; height:44px; font:24px/1 sans-serif;
+  background:rgb(0 0 0 / .2); color:#000; border-radius:50%; width:44px; height:44px; font:24px/1 sans-serif;
 }
-.guide-controls button:disabled { opacity:.4; cursor:default }
-.guide-controls [data-guide-step] { width:16px; height:32px; background:transparent }
-.guide-controls [data-guide-step]::before { content:""; width:6px; height:6px; background:#ccc; border-radius:50% }
-.guide-controls [data-guide-step="2"]::before { background:#111 }
-.guide-controls [data-guide-prev] { margin-right:12px }
-.guide-controls [data-guide-next] { margin-left:12px }
+.guide-controls svg { width:23%; height:34.5%; display:block }
+.guide-controls [data-guide-next] svg { transform:scaleX(-1) }
+.guide-controls button:disabled {
+  opacity:1; cursor:default; background:rgb(0 0 0 / .1); color:rgb(0 0 0 / .4);
+}
 @media (min-width:960px) {
-  .guide-controls { width:100%; justify-content:center; pointer-events:none }
-  .guide-controls button { pointer-events:auto }
-  .guide-controls :is([data-guide-prev], [data-guide-next]) {
-    position:absolute; top:50%; translate:-50% -50%; margin:0;
-    margin-top:-0.92%; width:clamp(36px, 4.25%, 64px); height:auto; aspect-ratio:1;
+  .guide-controls {
+    /* Design frame: 1515 wide, two 52-unit buttons with a 14-unit gap. */
+    width:7.78878%; justify-content:space-between;
   }
-  .guide-controls [data-guide-prev] { left:84.9% }
-  .guide-controls [data-guide-next] { left:90% }
+  .guide-controls :is([data-guide-prev], [data-guide-next]) {
+    width:44.0678%; height:auto; aspect-ratio:1; margin:0;
+  }
 }
 @media (max-width:959px) {
-  .guide-controls { top:93.6% }
-  .guide-controls button:not([data-guide-step]) { width:32px; height:32px; font-size:20px }
+  .guide-controls { top:93.6%; gap:14px }
+  .guide-controls button { width:32px; height:32px; font-size:20px }
 }
 .guide-exit { position:absolute;inset:0;pointer-events:none }
 #guide-popup .frame { overflow:hidden }
@@ -761,11 +830,11 @@ button:disabled { opacity:.4 }
 }
 
 /* Benefit and article carousel controls reflect the available scroll direction. */
-:is([data-slide^="1:669:"], [data-slide^="1:1170:"], [data-slide^="1:1322:"]) > .layer-fill { background:#cccccc !important }
-:is([data-slide^="1:669:"], [data-slide^="1:1170:"], [data-slide^="1:1322:"]) path { fill:#202020 }
-:is([data-slide^="1:669:"], [data-slide^="1:1170:"], [data-slide^="1:1322:"]):disabled { opacity:1; cursor:default }
-:is([data-slide^="1:669:"], [data-slide^="1:1170:"], [data-slide^="1:1322:"]):disabled > .layer-fill { background:#e5e5e5 !important }
-:is([data-slide^="1:669:"], [data-slide^="1:1170:"], [data-slide^="1:1322:"]):disabled path { fill:#999999 }
+:is([data-slide^="1:669:"], [data-slide^="1:1170:"]) > .layer-fill { background:#cccccc !important }
+:is([data-slide^="1:669:"], [data-slide^="1:1170:"]) path { fill:#202020 }
+:is([data-slide^="1:669:"], [data-slide^="1:1170:"]):disabled { opacity:1; cursor:default }
+:is([data-slide^="1:669:"], [data-slide^="1:1170:"]):disabled > .layer-fill { background:#e5e5e5 !important }
+:is([data-slide^="1:669:"], [data-slide^="1:1170:"]):disabled path { fill:#999999 }
 
 .artwork .fan-toggle {
   position:absolute; inset:0; width:100%; height:100%; z-index:1;
@@ -801,11 +870,21 @@ button:disabled { opacity:.4 }
 :is(button[data-close]:not(.figma-copy), button[aria-label="Close benefit details"]) {
   width:var(--dialog-control) !important; height:var(--dialog-control) !important;
 }
-.artwork button[data-close]:not(.figma-copy) { top:20px !important; right:20px; left:auto !important }
+/* Desktop dialogs: the close button is a 52x52 node on the Figma artboard, so it has to
+   scale with --unit instead of staying 52 CSS px. Below 1920 the artboard shrinks, and a
+   fixed 52px button ended up ~1/3 larger than the design next to the scaled dialog.
+   Its inline left/top are already design units, so desktop keeps that exact geometry and
+   only the mobile layout re-anchors it to the corner. */
+.art-desktop button[data-close]:not(.figma-copy) {
+  width:calc(var(--unit) * 52) !important;
+  height:calc(var(--unit) * 52) !important;
+  --control-blur:calc(var(--unit) * 33.13);
+}
 .artwork [data-layer="1:725"] { right:0; left:auto !important }
 .artwork [data-layer="1:726"] { top:32px !important; right:32px; left:auto !important }
 @media (max-width:959px) {
-  .artwork button[data-close]:not(.figma-copy) { top:10px !important; right:10px }
+  /* Mobile artboards are narrower than the designed inline coordinates, so re-anchor. */
+  .artwork button[data-close]:not(.figma-copy) { top:10px !important; right:10px; left:auto !important }
   #guide-popup .art-mobile button[data-close] {
     top:calc(10px - var(--unit) * 40) !important; right:calc(10px - var(--unit) * 20);
   }
@@ -850,53 +929,46 @@ button:disabled { opacity:.4 }
 @media (max-width:959px) {
   .mobile-benefit-trigger { border-radius:calc(var(--unit) * 20); overflow:hidden; text-align:left }
   .mobile-benefit-title {
-    position:absolute; inset:auto 0 0; padding:46px 20px 18px;
-    color:white; background:linear-gradient(transparent,#614738cf);
-    font-size:clamp(18px,5vw,26px); font-weight:600; line-height:1.14;
+    position:absolute; inset:auto calc(var(--unit) * 20) calc(var(--unit) * 20);
+    color:white; text-transform:capitalize;
+    font-size:calc(var(--unit) * 24); font-weight:600; line-height:1;
   }
   .mobile-benefit-mark {
-    position:absolute; right:10px; top:10px; width:32px; height:32px;
+    position:absolute; right:calc(var(--unit) * 10); top:calc(var(--unit) * 10); width:calc(var(--unit) * 32); height:calc(var(--unit) * 32);
     display:grid; place-items:center; border-radius:50%; background:rgb(255 255 255 / .2); color:white;
     -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
-    font:22px/1 sans-serif;
+  }
+  .mobile-benefit-mark::before, .mobile-benefit-mark::after {
+    content:"";
+    grid-area:1 / 1;
+    width:calc(var(--unit) * 13);
+    height:calc(var(--unit) * 1.25);
+    border-radius:999px;
+    background:currentColor;
+  }
+  .mobile-benefit-mark::after {
+    rotate:90deg;
   }
 }
-.mobile-benefit-photo { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 32% }
 dialog.benefit-viewer {
   position:fixed; inset:0; margin:0; padding:0; width:100%; height:100vh; height:100dvh;
-  max-width:none; max-height:none; overflow:hidden; border:0; border-radius:0;
-  background:#41372e; color:white; animation:none; box-shadow:none;
+  max-width:none; max-height:none; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+  border:0; border-radius:0; background:#d2b197; color:white; animation:none; box-shadow:none;
 }
 .benefit-viewer::backdrop { background:transparent; backdrop-filter:none }
-.benefit-viewer > img { position:absolute; inset:0 }
-.benefit-viewer-copy {
-  position:absolute; inset:auto 0 0; max-height:78%; overflow:auto; overscroll-behavior:contain;
-  padding:64px max(22px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));
-  background:linear-gradient(transparent,rgba(30,22,16,.85) 62px); line-height:1.45;
+.benefit-viewer .art-mobile { margin-inline:auto; max-width:540px }
+/* A previously cached viewer script places the close control directly in the dialog. */
+.benefit-viewer > button[data-close] {
+  position:absolute; top:max(32px,env(safe-area-inset-top)); right:max(30px,env(safe-area-inset-right));
+  padding:0; border:0; background:transparent;
 }
-.benefit-viewer-copy h2 { font-size:clamp(22px,5vw,32px); line-height:1.15; margin:0 }
-.benefit-viewer-copy small { display:block }
-.benefit-viewer-copy blockquote { margin:8px 0 0 }
-.benefit-viewer > button { position:absolute; top:max(10px,env(safe-area-inset-top)); right:max(10px,env(safe-area-inset-right)); width:44px; height:44px; border:0; padding:0; background:transparent }
-
-.benefit-viewer-copy { bottom:calc(62px + env(safe-area-inset-bottom)); max-height:calc(78% - 62px); padding-bottom:8px }
-.benefit-viewer-pager {
-  position:absolute; inset:auto 0 0; display:flex; align-items:center; justify-content:flex-end;
-  gap:2px; padding:6px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom));
-  background:rgba(30,22,16,.85);
+.benefit-viewer button[data-close]::before { max-width:var(--dialog-control) }
+.benefit-viewer .art-mobile button[data-close] {
+  --dialog-control:calc(var(--unit) * 32);
+  top:max(calc(var(--unit) * 32), env(safe-area-inset-top)) !important;
+  right:max(calc(var(--unit) * 30), env(safe-area-inset-right)) !important;
 }
-.benefit-viewer-pager button {
-  position:relative; display:grid; place-items:center; width:44px; height:44px; padding:0;
-  border:0; border-radius:50%; background:transparent; cursor:pointer;
-}
-.benefit-viewer-pager button::before { content:""; position:absolute; width:32px; height:32px; border-radius:50%; background:#ccc }
-.benefit-viewer-pager svg { position:relative; width:7.36px; height:11.03px }
-.benefit-viewer-pager path { fill:#202020 }
-.benefit-viewer-pager button:last-child svg { transform:scaleX(-1) }
-.benefit-viewer-pager button:disabled { cursor:default }
-.benefit-viewer-pager button:disabled::before { background:#e5e5e5 }
-.benefit-viewer-pager button:disabled path { fill:#999 }
-
+.benefit-viewer button[data-phase]:disabled { opacity:1 }
 
 /* Customer account entry */
 dialog.cheer-account {

@@ -23,18 +23,14 @@ function selectGuideStage(dialog, stage, open = false, direction = 0) {
       }
     }
   }
-  for (const stagePanel of dialog.querySelectorAll('[data-guide-panel]')) {
+  const panels = dialog.querySelectorAll('[data-guide-panel]');
+  for (const stagePanel of panels) {
     stagePanel.hidden = stagePanel !== panel;
   }
   const controls = dialog.querySelector('.guide-controls');
   const current = Number(stage);
-  const dots = controls.querySelectorAll('[data-guide-step]');
-  dots.forEach(dot => {
-    if (Number(dot.dataset.guideStep) === current) dot.setAttribute('aria-current', 'step');
-    else dot.removeAttribute('aria-current');
-  });
   controls.querySelector('[data-guide-prev]').disabled = current === 1;
-  controls.querySelector('[data-guide-next]').disabled = current === dots.length;
+  controls.querySelector('[data-guide-next]').disabled = current === panels.length;
   if (open) dialog.showModal();
   dialog.scrollTop = 0;
   if (dialog.open) {
@@ -241,11 +237,6 @@ document.addEventListener('click', (event) => {
     moveGuideStage(dialog, trigger.hasAttribute('data-guide-next') ? 1 : -1, true);
     return;
   }
-  if (trigger.dataset.guideStep && dialog?.id === 'guide-popup') {
-    const current = Number(dialog.querySelector('[data-guide-panel]:not([hidden])').dataset.guidePanel);
-    selectGuideStage(dialog, trigger.dataset.guideStep, false, Math.sign(Number(trigger.dataset.guideStep) - current));
-    return;
-  }
   if (trigger.dataset.open) {
     const destination = document.getElementById(trigger.dataset.open);
     if (destination && destination !== dialog) {
@@ -438,12 +429,32 @@ document.addEventListener('submit', (event) => {
   let hovered = null;
   let selected = null;
 
+  // The Figma layer boxes are wider than the words they hold, so measuring the
+  // anchor box makes the bar overshoot the text. Measure the rendered text instead
+  // (text nodes only, so wrapper boxes and hidden layers cannot widen it).
+  const textRect = (el) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const rects = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.nodeValue.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (r.width > 0 && r.height > 0) rects.push(r);
+      }
+    }
+    if (!rects.length) return el.getBoundingClientRect();
+    const left = Math.min(...rects.map((r) => r.left));
+    const right = Math.max(...rects.map((r) => r.right));
+    return { left, width: right - left };
+  };
+
   const place = () => {
     const target = hovered || active;
     marker.classList.toggle('is-off', !target);
     if (!target) return;
     const base = nav.getBoundingClientRect();
-    const rect = target.getBoundingClientRect();
+    const rect = textRect(target);
     if (!base.width || !rect.width) return;
     marker.style.left = `${rect.left - base.left}px`;
     marker.style.width = `${rect.width}px`;
@@ -635,14 +646,16 @@ function setupMobilePager(rail) {
   let targetPage = null;
   let drag;
   let suppressClick = false;
-  const page = () => Math.round(rail.scrollLeft / rail.clientWidth);
+  const cards = rail.querySelector('.scroll-content').children;
+  const stride = () => cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+  const page = () => Math.round(rail.scrollLeft / stride());
 
   function settle(index) {
     cancelAnimationFrame(frame);
     const start = rail.scrollLeft;
-    const end = Math.max(0, Math.min(index * rail.clientWidth, rail.scrollWidth - rail.clientWidth));
+    const end = Math.max(0, Math.min(index * stride(), rail.scrollWidth - rail.clientWidth));
     const began = performance.now();
-    targetPage = Math.round(end / rail.clientWidth);
+    targetPage = Math.round(end / stride());
     rail.style.scrollSnapType = 'none';
     function tick(now) {
       const t = preferReducedMotion.matches ? 1 : Math.min(1, (now - began) / 150);
@@ -696,7 +709,55 @@ function setupMobilePager(rail) {
   mobilePagers.set(rail, direction => settle((targetPage ?? page()) + direction));
 }
 
-for (const layer of ['1:669', '1:1170', '1:1322']) {
+for (const carousel of document.querySelectorAll('.advice-carousel')) {
+  const rail = carousel.querySelector('.advice-rail');
+  const cards = [...rail.children];
+  const nav = carousel.querySelector('.advice-pagination');
+  const previous = nav.querySelector('[data-article-previous]');
+  const next = nav.querySelector('[data-article-next]');
+  let current = 0;
+  function scrollToCard(card) {
+    if (card) rail.scrollTo({left:card.offsetLeft, behavior:preferReducedMotion.matches ? 'instant' : 'smooth'});
+  }
+  previous.addEventListener('click', () => scrollToCard(cards[current - 1]));
+  next.addEventListener('click', () => scrollToCard(cards[current + 1]));
+  function syncPage() {
+    if (!rail.clientWidth || !cards.length) return;
+    const left = rail.scrollLeft;
+    const nearest = cards.reduce((best, card, index) =>
+      Math.abs(card.offsetLeft - left) < Math.abs(cards[best].offsetLeft - left) ? index : best, 0);
+    current = nearest;
+    previous.disabled = current === 0;
+    next.disabled = current === cards.length - 1;
+  }
+  nav.hidden = cards.length < 2;
+  // Keep native panning. Complete short horizontal swipes that would snap back
+  // because the finger lifted before the midpoint between cards.
+  let start;
+  rail.addEventListener('touchstart', event => {
+    const finger = event.touches[0];
+    start = event.touches.length === 1 ? {x:finger.clientX, y:finger.clientY, index:current} : null;
+  }, {passive:true});
+  rail.addEventListener('touchcancel', () => { start = null; }, {passive:true});
+  rail.addEventListener('touchend', event => {
+    if (!start) return;
+    const {x, y, index} = start;
+    start = null;
+    const finger = event.changedTouches[0];
+    const dx = x - finger.clientX;
+    const distance = Math.abs(dx);
+    if (distance < 24 || distance <= Math.abs(y - finger.clientY) * 1.4) return;
+    const next = cards[index + Math.sign(dx)];
+    if (next && cards[index] && distance < Math.abs(next.offsetLeft - cards[index].offsetLeft) / 2) {
+      requestAnimationFrame(() => scrollToCard(next));
+    }
+  }, {passive:true});
+  rail.addEventListener('scroll', syncPage, {passive:true});
+  new ResizeObserver(syncPage).observe(rail);
+  syncPage();
+}
+
+for (const layer of ['1:669', '1:1170']) {
   const rail = document.querySelector(`[data-layer="${layer}"]`);
   if (!rail) continue;
   if (layer !== '1:669') setupMobilePager(rail);
@@ -745,30 +806,15 @@ function setupMobileBenefitCards(rail) {
   const viewer = document.createElement('dialog');
   viewer.id = 'mobile-benefit-viewer';
   viewer.className = 'benefit-viewer';
-  const content = document.createElement('div');
-  content.className = 'benefit-viewer-copy';
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.dataset.close = '';
-  close.setAttribute('aria-label', 'Close benefit details');
-  const pager = document.createElement('nav');
-  pager.className = 'benefit-viewer-pager';
-  pager.setAttribute('aria-label', 'Benefit cards');
-  const buttons = [...rail.querySelectorAll('.scroll-content > button')];
-  const pages = [];
-  let current = -1;
-  const arrows = [-1, 1].map(direction => {
-    const original = rail.closest('.artwork').querySelector(`[data-slide="1:1170:${direction}"]`);
-    const arrow = document.createElement('button');
-    arrow.type = 'button';
-    arrow.setAttribute('aria-label', original.getAttribute('aria-label'));
-    arrow.append(original.querySelector('svg').cloneNode(true));
-    arrow.addEventListener('click', () => pages[current + direction]?.());
-    pager.append(arrow);
-    return arrow;
-  });
-  viewer.append(content, pager, close);
   document.body.append(viewer);
+  const buttons = [...rail.querySelectorAll('.scroll-content > button')];
+  const cards = buttons.map(button => {
+    const source = document.getElementById(button.dataset.open);
+    const artwork = source.querySelector('.artwork.art-mobile');
+    const title = artwork.querySelector('.figma-copy > span').textContent.trim();
+    return {button, source, artwork, title};
+  });
+  let current = 0;
   let active;
   let motion;
 
@@ -788,14 +834,26 @@ function setupMobileBenefitCards(rail) {
     motion = viewer.animate([{clipPath:from === 'none' ? full : from}, {clipPath:cardClip()}], timing);
     motion.onfinish = () => viewer.close();
   }
-  close.addEventListener('click', event => { event.stopPropagation(); dismiss(); });
+  viewer.addEventListener('click', event => {
+    const control = event.target.closest('button');
+    if (!control) return;
+    event.stopPropagation();
+    if (control.hasAttribute('data-close')) return dismiss();
+    if (control.dataset.phase) {
+      const direction = Number(control.dataset.phase.split(':')[1]);
+      show(current + direction, direction);
+    }
+  });
   viewer.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
+  function restore() {
+    active.source.append(active.artwork);
+    active.button.setAttribute('aria-expanded', 'false');
+  }
   viewer.addEventListener('close', () => {
     motion?.cancel();
     motion = null;
     if (!active) return;
-    active.button.prepend(active.photo);
-    active.button.setAttribute('aria-expanded', 'false');
+    restore();
     active.opener.focus({preventScroll:true});
     active = null;
   });
@@ -803,70 +861,51 @@ function setupMobileBenefitCards(rail) {
     if (e.matches && viewer.open) viewer.close();
   });
 
-  for (const [index, button] of buttons.entries()) {
-    const source = document.getElementById(button.dataset.open);
-    const fields = [...source.querySelectorAll('.art-mobile .figma-copy > span')];
-    const title = fields[0].textContent.trim();
-    const photo = button.querySelector('img');
-    photo.removeAttribute('style');
-    photo.className = 'mobile-benefit-photo';
+  function show(index, direction = 0, opener = cards[index]?.button) {
+    const card = cards[index];
+    if (!card) return;
+    const switching = viewer.open;
+    motion?.cancel();
+    if (active) restore();
+    current = index;
+    active = {...card, opener};
+    rail.scrollTo({left:card.button.offsetLeft, behavior:'instant'});
+    viewer.append(card.artwork);
+    viewer.setAttribute('aria-label', card.title);
+    card.button.setAttribute('aria-expanded', 'true');
+    if (!switching) viewer.showModal();
+    viewer.scrollTop = 0;
+    const nextControl = card.artwork.querySelector(`[data-phase="why:${direction}"]:enabled`)
+      || card.artwork.querySelector(switching ? '[data-phase]:enabled' : '[data-close]');
+    nextControl.focus({preventScroll:true});
+    if (preferReducedMotion.matches) return;
+    if (switching) {
+      motion = card.artwork.animate([{translate:(direction * 14) + 'px 0'}, {translate:'0 0'}], {duration:220, easing:'ease-out'});
+    } else {
+      motion = viewer.animate([{clipPath:cardClip()}, {clipPath:full}], timing);
+    }
+  }
+
+  for (const [index, {button, title}] of cards.entries()) {
+    const photoHome = button.querySelector('img').parentElement;
     const label = document.createElement('span');
     label.className = 'mobile-benefit-title';
     label.textContent = title;
     const mark = document.createElement('span');
     mark.className = 'mobile-benefit-mark';
     mark.setAttribute('aria-hidden', 'true');
-    mark.textContent = '+';
-    button.replaceChildren(photo, label, mark);
+    button.replaceChildren(photoHome, label, mark);
     button.removeAttribute('data-open');
     button.classList.add('mobile-benefit-trigger');
     button.setAttribute('aria-label', title);
     button.setAttribute('aria-haspopup', 'dialog');
     button.setAttribute('aria-controls', viewer.id);
     button.setAttribute('aria-expanded', 'false');
-    function open(opener) {
-      const previousIndex = current;
-      const switching = viewer.open;
-      if (switching) {
-        motion?.cancel();
-        active.button.prepend(active.photo);
-        active.button.setAttribute('aria-expanded', 'false');
-        rail.scrollTo({left:index * rail.clientWidth, behavior:'instant'});
-      }
-      current = index;
-      arrows[0].disabled = index === 0;
-      arrows[1].disabled = index === buttons.length - 1;
-      active = {button, photo, opener};
-      content.replaceChildren(...fields.map((field, i) => {
-        const element = document.createElement(['h2','p','strong','small','blockquote'][i] || 'p');
-        element.textContent = field.textContent;
-        return element;
-      }));
-      viewer.setAttribute('aria-label', title);
-      viewer.prepend(photo);
-      button.setAttribute('aria-expanded', 'true');
-      content.scrollTop = 0;
-      if (switching) {
-        if (!preferReducedMotion.matches) {
-          photo.animate([{translate:(index > previousIndex ? '14px' : '-14px') + ' 0'}, {translate:'0 0'}], {duration:220, easing:'ease-out'});
-        }
-        if (document.activeElement === document.body || arrows.includes(document.activeElement) && document.activeElement.disabled) {
-          arrows[index === 0 ? 1 : 0].focus({preventScroll:true});
-        }
-        return;
-      }
-      viewer.showModal();
-      close.focus({preventScroll:true});
-      if (!preferReducedMotion.matches) motion = viewer.animate([{clipPath:cardClip()}, {clipPath:full}], timing);
-    }
-    pages.push(() => open(button));
-    button.addEventListener('click', () => open(button));
-    if (source.id === 'why-1') {
-      heading.removeAttribute('data-open');
-      heading.setAttribute('aria-controls', viewer.id);
-      heading.addEventListener('click', () => { rail.scrollLeft = 0; open(heading); });
-    }
+    button.addEventListener('click', () => show(index));
   }
+  heading.removeAttribute('data-open');
+  heading.setAttribute('aria-controls', viewer.id);
+  heading.addEventListener('click', () => show(0, 0, heading));
 }
 
 const mobileBenefitRail = document.querySelector('[data-layer="1:1170"]');
