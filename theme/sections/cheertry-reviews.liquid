@@ -329,6 +329,7 @@
 <span class="layer figma-copy" data-layer="1:968" style="left:0px;top:calc(var(--unit) * 20);width:calc(var(--unit) * 99);height:calc(var(--unit) * 11);color:rgb(255 201 38 / 1);font-weight:400;font-size:calc(var(--unit) * 10);line-height:calc(var(--unit) * 11);letter-spacing:0px;text-align:left;justify-content:center"><span>@Taylor Phillips</span></span>
 </div>
 </div>
+<button type="button" class="review-play" data-open="review-player" aria-haspopup="dialog" aria-label="Play product video"></button>
 <div class="layer" data-layer="1:969" style="left:calc(var(--unit) * 117);top:calc(var(--unit) * 120.08);width:calc(var(--unit) * 60);height:calc(var(--unit) * 60);transform:matrix(-4.371138828673793e-08,1.0,-1.0,-4.371138828673793e-08,0,0);border-radius:calc(var(--unit) * 6) calc(var(--unit) * 6) calc(var(--unit) * 6) calc(var(--unit) * 6)">
 <svg aria-hidden="true" width="60" height="60" viewBox="0 0 60 60" preserveAspectRatio="none"><path d="M21.6862 14.4C24.4145 9.67444 25.7786 7.31167 27.5596 6.51873C29.113 5.82709 30.887 5.82709 32.4404 6.51873C34.2214 7.31167 35.5855 9.67445 38.3138 14.4L47.6669 30.6C50.3952 35.3256 51.7594 37.6883 51.5556 39.6272C51.3778 41.3183 50.4909 42.8546 49.1152 43.8541C47.538 45 44.8097 45 39.3531 45L20.6469 45C15.1903 45 12.462 45 10.8848 43.8541C9.50914 42.8546 8.62216 41.3183 8.44441 39.6272C8.24063 37.6883 9.60478 35.3256 12.3331 30.6L21.6862 14.4Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
 </div>
@@ -390,6 +391,7 @@
 <span class="layer figma-copy" data-layer="1:1002" style="left:0px;top:calc(var(--unit) * 15);width:calc(var(--unit) * 138);height:calc(var(--unit) * 13);color:rgb(255 201 38 / 1);font-weight:400;font-size:calc(var(--unit) * 10);line-height:calc(var(--unit) * 12.5);letter-spacing:0px;text-align:left;justify-content:center"><span>@Claudia maguito</span></span>
 </div>
 </div>
+<button type="button" class="review-play" data-open="review-player" aria-haspopup="dialog" aria-label="Play product video"></button>
 <div class="layer" data-layer="1:1003" style="left:calc(var(--unit) * 117);top:calc(var(--unit) * 119.65);width:calc(var(--unit) * 60);height:calc(var(--unit) * 60);transform:matrix(-4.371138828673793e-08,1.0,-1.0,-4.371138828673793e-08,0,0);border-radius:calc(var(--unit) * 6) calc(var(--unit) * 6) calc(var(--unit) * 6) calc(var(--unit) * 6)">
 <svg aria-hidden="true" width="60" height="60" viewBox="0 0 60 60" preserveAspectRatio="none"><path d="M21.6862 14.4C24.4145 9.67444 25.7786 7.31167 27.5596 6.51873C29.113 5.82709 30.887 5.82709 32.4404 6.51873C34.2214 7.31167 35.5855 9.67445 38.3138 14.4L47.6669 30.6C50.3952 35.3256 51.7594 37.6883 51.5556 39.6272C51.3778 41.3183 50.4909 42.8546 49.1152 43.8541C47.538 45 44.8097 45 39.3531 45L20.6469 45C15.1903 45 12.462 45 10.8848 43.8541C9.50914 42.8546 8.62216 41.3183 8.44441 39.6272C8.24063 37.6883 9.60478 35.3256 12.3331 30.6L21.6862 14.4Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
 </div>
@@ -522,6 +524,10 @@
 </div>
 </dialog>
 
+<dialog id="review-player" aria-label="Cheertry product video">
+  <video controls playsinline preload="none" src="{{ 'review-demo.mp4' | asset_url }}"></video>
+  <button type="button" data-close aria-label="Close video">&times;</button>
+</dialog>
 </section>
 
 {% schema %}

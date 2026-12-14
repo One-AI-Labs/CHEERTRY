@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cheertry</title>
-  <link rel="stylesheet" href="theme/assets/theme.css?v=2427d7111670">
+  <link rel="stylesheet" href="theme/assets/theme.css?v=qa1214">
   <script defer src="theme/assets/date-choices.min.js"></script>
-  <script defer src="theme/assets/theme.js?v=d018d97a0e57"></script>
+  <script defer src="theme/assets/theme.js?v=qa1214"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -514,6 +514,7 @@
 <span class="layer figma-copy" data-layer="1:968" style="left:0px;top:calc(var(--unit) * 20);width:calc(var(--unit) * 99);height:calc(var(--unit) * 11);color:rgb(255 201 38 / 1);font-weight:400;font-size:calc(var(--unit) * 10);line-height:calc(var(--unit) * 11);letter-spacing:0px;text-align:left;justify-content:center"><span>@Taylor Phillips</span></span>
 </div>
 </div>
+<button type="button" class="review-play" data-open="review-player" aria-haspopup="dialog" aria-label="Play product video"></button>
 <div class="layer" data-layer="1:969" style="left:calc(var(--unit) * 117);top:calc(var(--unit) * 120.08);width:calc(var(--unit) * 60);height:calc(var(--unit) * 60);transform:matrix(-4.371138828673793e-08,1.0,-1.0,-4.371138828673793e-08,0,0);border-radius:calc(var(--unit) * 6) calc(var(--unit) * 6) calc(var(--unit) * 6) calc(var(--unit) * 6)">
 <svg aria-hidden="true" width="60" height="60" viewBox="0 0 60 60" preserveAspectRatio="none"><path d="M21.6862 14.4C24.4145 9.67444 25.7786 7.31167 27.5596 6.51873C29.113 5.82709 30.887 5.82709 32.4404 6.51873C34.2214 7.31167 35.5855 9.67445 38.3138 14.4L47.6669 30.6C50.3952 35.3256 51.7594 37.6883 51.5556 39.6272C51.3778 41.3183 50.4909 42.8546 49.1152 43.8541C47.538 45 44.8097 45 39.3531 45L20.6469 45C15.1903 45 12.462 45 10.8848 43.8541C9.50914 42.8546 8.62216 41.3183 8.44441 39.6272C8.24063 37.6883 9.60478 35.3256 12.3331 30.6L21.6862 14.4Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
 </div>
@@ -575,6 +576,7 @@
 <span class="layer figma-copy" data-layer="1:1002" style="left:0px;top:calc(var(--unit) * 15);width:calc(var(--unit) * 138);height:calc(var(--unit) * 13);color:rgb(255 201 38 / 1);font-weight:400;font-size:calc(var(--unit) * 10);line-height:calc(var(--unit) * 12.5);letter-spacing:0px;text-align:left;justify-content:center"><span>@Claudia maguito</span></span>
 </div>
 </div>
+<button type="button" class="review-play" data-open="review-player" aria-haspopup="dialog" aria-label="Play product video"></button>
 <div class="layer" data-layer="1:1003" style="left:calc(var(--unit) * 117);top:calc(var(--unit) * 119.65);width:calc(var(--unit) * 60);height:calc(var(--unit) * 60);transform:matrix(-4.371138828673793e-08,1.0,-1.0,-4.371138828673793e-08,0,0);border-radius:calc(var(--unit) * 6) calc(var(--unit) * 6) calc(var(--unit) * 6) calc(var(--unit) * 6)">
 <svg aria-hidden="true" width="60" height="60" viewBox="0 0 60 60" preserveAspectRatio="none"><path d="M21.6862 14.4C24.4145 9.67444 25.7786 7.31167 27.5596 6.51873C29.113 5.82709 30.887 5.82709 32.4404 6.51873C34.2214 7.31167 35.5855 9.67445 38.3138 14.4L47.6669 30.6C50.3952 35.3256 51.7594 37.6883 51.5556 39.6272C51.3778 41.3183 50.4909 42.8546 49.1152 43.8541C47.538 45 44.8097 45 39.3531 45L20.6469 45C15.1903 45 12.462 45 10.8848 43.8541C9.50914 42.8546 8.62216 41.3183 8.44441 39.6272C8.24063 37.6883 9.60478 35.3256 12.3331 30.6L21.6862 14.4Z" fill-rule="nonzero" fill="rgb(255 255 255 / 1)"/></svg>
 </div>
@@ -708,6 +710,10 @@ Your First Order?</span></span>
 </div>
 </dialog>
 
+<dialog id="review-player" aria-label="Cheertry product video">
+  <video controls playsinline preload="none" src="theme/assets/review-demo.mp4"></video>
+  <button type="button" data-close aria-label="Close video">&times;</button>
+</dialog>
 </section>
 
 <section id="kit" class="figma-section">
@@ -969,7 +975,7 @@ Your First Order?</span></span>
 <span class="layer-fill" aria-hidden="true" style="background:rgb(255 255 255 / 1)"></span>
 <div class="layer" data-layer="1:1071" style="left:calc(var(--unit) * 20);top:calc(var(--unit) * 40);width:calc(var(--unit) * 282);height:calc(var(--unit) * 99)">
 <div class="layer" data-layer="1:1072" style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 99)">
-<span class="layer figma-copy" data-layer="1:1073" style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 26);color:rgb(0 0 0 / 1);font-weight:700;font-size:calc(var(--unit) * 26);line-height:calc(var(--unit) * 26);letter-spacing:0px;text-align:left;justify-content:center;text-transform:capitalize"><span><span class="guide-ordinal">1st</span>-step</span></span>
+<span class="layer figma-copy" data-layer="1:1073" style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 26);color:rgb(0 0 0 / 1);font-weight:700;font-size:calc(var(--unit) * 26);line-height:calc(var(--unit) * 26);letter-spacing:0px;text-align:left;justify-content:center;text-transform:capitalize"><span><span class="guide-ordinal">1st</span>-Step</span></span>
 <div class="layer" data-layer="1:1074" style="left:0px;top:calc(var(--unit) * 36);width:calc(var(--unit) * 250);height:calc(var(--unit) * 63)">
 <h2 class="layer figma-copy" data-layer="1:1075" tabindex="-1" data-guide-title style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 25);color:rgb(0 0 0 / 1);font-weight:900;font-size:calc(var(--unit) * 20);line-height:calc(var(--unit) * 25);letter-spacing:0px;text-align:left;justify-content:center"><span>Preparation Phase </span></h2>
 <span class="layer figma-copy" data-layer="1:1076" style="left:0px;top:calc(var(--unit) * 27);width:calc(var(--unit) * 250);height:calc(var(--unit) * 36);color:rgb(7 7 7 / 1);font-weight:500;font-size:calc(var(--unit) * 14);line-height:calc(var(--unit) * 17.5);letter-spacing:0px;text-align:left;justify-content:center"><span>Building comfort and familiarity before the diapers come off.</span></span>
@@ -1112,7 +1118,7 @@ Your First Order?</span></span>
 <span class="layer-fill" aria-hidden="true" style="background:rgb(255 255 255 / 1)"></span>
 <div class="layer" data-layer="1:1105" style="left:calc(var(--unit) * 20);top:calc(var(--unit) * 40);width:calc(var(--unit) * 282);height:calc(var(--unit) * 99)">
 <div class="layer" data-layer="1:1106" style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 99)">
-<span class="layer figma-copy" data-layer="1:1107" style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 26);color:rgb(255 201 38 / 1);font-weight:700;font-size:calc(var(--unit) * 26);line-height:calc(var(--unit) * 26);letter-spacing:0px;text-align:left;justify-content:center;text-transform:capitalize"><span><span class="guide-ordinal">2nd</span>-step</span></span>
+<span class="layer figma-copy" data-layer="1:1107" style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 26);color:rgb(255 201 38 / 1);font-weight:700;font-size:calc(var(--unit) * 26);line-height:calc(var(--unit) * 26);letter-spacing:0px;text-align:left;justify-content:center;text-transform:capitalize"><span><span class="guide-ordinal">2nd</span>-Step</span></span>
 <div class="layer" data-layer="1:1108" style="left:0px;top:calc(var(--unit) * 36);width:calc(var(--unit) * 250);height:calc(var(--unit) * 63)">
 <h2 class="layer figma-copy" data-layer="1:1109" tabindex="-1" data-guide-title style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 25);color:rgb(0 0 0 / 1);font-weight:900;font-size:calc(var(--unit) * 20);line-height:calc(var(--unit) * 25);letter-spacing:0px;text-align:left;justify-content:center"><span>Learning Phase</span></h2>
 <span class="layer figma-copy" data-layer="1:1110" style="left:0px;top:calc(var(--unit) * 27);width:calc(var(--unit) * 250);height:calc(var(--unit) * 36);color:rgb(7 7 7 / 1);font-weight:500;font-size:calc(var(--unit) * 14);line-height:calc(var(--unit) * 17.5);letter-spacing:0px;text-align:left;justify-content:center"><span>Active habit-building through child-friendly visual routines.</span></span>
@@ -1242,7 +1248,7 @@ Your First Order?</span></span>
 <span class="layer-fill" aria-hidden="true" style="background:rgb(255 255 255 / 1)"></span>
 <div class="layer" data-layer="1:1145" style="left:calc(var(--unit) * 20);top:calc(var(--unit) * 40);width:calc(var(--unit) * 282);height:calc(var(--unit) * 99)">
 <div class="layer" data-layer="1:1146" style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 99)">
-<span class="layer figma-copy" data-layer="1:1147" style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 26);color:rgb(255 201 38 / 1);font-weight:700;font-size:calc(var(--unit) * 26);line-height:calc(var(--unit) * 26);letter-spacing:0px;text-align:left;justify-content:center;text-transform:capitalize"><span><span class="guide-ordinal">3rd</span>-step</span></span>
+<span class="layer figma-copy" data-layer="1:1147" style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 26);color:rgb(255 201 38 / 1);font-weight:700;font-size:calc(var(--unit) * 26);line-height:calc(var(--unit) * 26);letter-spacing:0px;text-align:left;justify-content:center;text-transform:capitalize"><span><span class="guide-ordinal">3rd</span>-Step</span></span>
 <div class="layer" data-layer="1:1148" style="left:0px;top:calc(var(--unit) * 36);width:calc(var(--unit) * 250);height:calc(var(--unit) * 63)">
 <h2 class="layer figma-copy" data-layer="1:1149" tabindex="-1" data-guide-title style="left:0px;top:0px;width:calc(var(--unit) * 250);height:calc(var(--unit) * 25);color:rgb(0 0 0 / 1);font-weight:900;font-size:calc(var(--unit) * 20);line-height:calc(var(--unit) * 25);letter-spacing:0px;text-align:left;justify-content:center"><span>Celebration Phase</span></h2>
 <span class="layer figma-copy" data-layer="1:1150" style="left:0px;top:calc(var(--unit) * 27);width:calc(var(--unit) * 250);height:calc(var(--unit) * 36);color:rgb(7 7 7 / 1);font-weight:500;font-size:calc(var(--unit) * 14);line-height:calc(var(--unit) * 17.5);letter-spacing:0px;text-align:left;justify-content:center"><span>Celebrate their hard work and build lasting self-efficacy.</span></span>
@@ -2137,7 +2143,7 @@ Your First Order?</span></span>
     <p>A soft, warm seat helps muscles relax—essential for letting go. As they grow, the ring transitions seamlessly to the family toilet for the next stage.</p>
   </li>
   <li data-article-url="theme/assets/reading.html" data-layer="1:1329">
-    <img src="theme/assets/figma-a6ae3ccf5770.webp" width="242" height="405" alt="" loading="lazy">
+    <img src="theme/assets/benefit-learning-mobile.webp" width="242" height="405" alt="" loading="lazy">
     <h3>Comfort &amp; Transition</h3>
     <p>A soft, warm seat helps muscles relax—essential for letting go. As they grow, the ring transitions seamlessly to the family toilet for the next stage.</p>
   </li>

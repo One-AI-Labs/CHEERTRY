@@ -243,6 +243,10 @@ document.addEventListener('click', (event) => {
       event.preventDefault();
       dialog?.close();
       destination.showModal();
+      if (destination.id === 'review-player') {
+        // Keep native controls available if autoplay is restricted.
+        destination.querySelector('video').play().catch(() => {});
+      }
     }
     return;
   }
@@ -642,71 +646,14 @@ for (const popup of document.querySelectorAll('.why-popup')) {
 const mobilePagers = new WeakMap();
 
 function setupMobilePager(rail) {
-  let frame;
-  let targetPage = null;
-  let drag;
-  let suppressClick = false;
-  const cards = rail.querySelector('.scroll-content').children;
-  const stride = () => cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
-  const page = () => Math.round(rail.scrollLeft / stride());
-
-  function settle(index) {
-    cancelAnimationFrame(frame);
-    const start = rail.scrollLeft;
-    const end = Math.max(0, Math.min(index * stride(), rail.scrollWidth - rail.clientWidth));
-    const began = performance.now();
-    targetPage = Math.round(end / stride());
-    rail.style.scrollSnapType = 'none';
-    function tick(now) {
-      const t = preferReducedMotion.matches ? 1 : Math.min(1, (now - began) / 150);
-      rail.scrollLeft = end + (start - end) * (1 - t) ** 3;
-      if (t < 1) frame = requestAnimationFrame(tick);
-      else {
-        targetPage = null;
-        rail.style.removeProperty('scroll-snap-type');
-      }
-    }
-    tick(began);
-  }
-
-  rail.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'touch' || !event.isPrimary) return;
-    cancelAnimationFrame(frame);
-    targetPage = null;
-    suppressClick = false;
-    drag = {id:event.pointerId, x:event.clientX, y:event.clientY, left:rail.scrollLeft, page:page(), moved:false};
+  // Let native momentum and CSS snapping handle touch, including interrupted swipes.
+  const cards = [...rail.querySelector('.scroll-content').children];
+  mobilePagers.set(rail, direction => {
+    const distance = card => Math.abs(card.offsetLeft - rail.scrollLeft);
+    const nearest = cards.reduce((a, b) => distance(a) <= distance(b) ? a : b);
+    const target = cards[cards.indexOf(nearest) + direction];
+    if (target) rail.scrollTo({left:target.offsetLeft, behavior:preferReducedMotion.matches ? 'instant' : 'smooth'});
   });
-  rail.addEventListener('pointermove', event => {
-    if (event.pointerId !== drag?.id) return;
-    const dx = drag.x - event.clientX;
-    if (!drag.moved) {
-      if (Math.abs(dx) < 7 || Math.abs(dx) <= Math.abs(drag.y - event.clientY)) return;
-      drag.moved = true;
-      rail.style.scrollSnapType = 'none';
-      rail.setPointerCapture(event.pointerId);
-    }
-    rail.scrollLeft = drag.left + dx;
-  });
-  function release(event) {
-    if (event.pointerId !== drag?.id) return;
-    const dx = drag.x - event.clientX;
-    if (drag.moved) {
-      suppressClick = true;
-      const advance = event.type === 'pointerup' && Math.abs(dx) > rail.clientWidth * .12;
-      settle(drag.page + (advance ? Math.sign(dx) : 0));
-    } else if (rail.style.scrollSnapType === 'none') settle(page());
-    drag = null;
-  }
-  rail.addEventListener('pointerup', release);
-  rail.addEventListener('pointercancel', release);
-  rail.addEventListener('click', event => {
-    if (suppressClick && event.detail) {
-      event.preventDefault();
-      event.stopPropagation();
-      suppressClick = false;
-    }
-  }, true);
-  mobilePagers.set(rail, direction => settle((targetPage ?? page()) + direction));
 }
 
 for (const carousel of document.querySelectorAll('.advice-carousel')) {
@@ -910,3 +857,19 @@ function setupMobileBenefitCards(rail) {
 
 const mobileBenefitRail = document.querySelector('[data-layer="1:1170"]');
 if (mobileBenefitRail) setupMobileBenefitCards(mobileBenefitRail);
+
+document.querySelector('#review-player')?.addEventListener('close', event => {
+  const video = event.currentTarget.querySelector('video');
+  video.pause();
+  video.currentTime = 0;
+});
+
+// Preserve editable Shopify labels while highlighting only the ordinal.
+for (const label of document.querySelectorAll('.art-mobile [data-guide-open] .figma-copy:first-child > span')) {
+  const match = label.textContent.match(/^(1st|2nd|3rd)(.*)$/i);
+  if (!match) continue;
+  const ordinal = document.createElement('span');
+  ordinal.className = 'guide-ordinal';
+  ordinal.textContent = match[1];
+  label.replaceChildren(ordinal, match[2]);
+}
